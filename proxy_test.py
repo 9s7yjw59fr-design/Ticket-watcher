@@ -110,6 +110,25 @@ def settle(page, secs=3):
             time.sleep(2)
 
 
+def accept_cookies(page, log=None):
+    """Piletimaailm's banner is a form with an agree_to_all submit; it reloads the page."""
+    hit = None
+    try:
+        el = page.locator("input[name=agree_to_all], button[name=agree_to_all]")
+        if el.count() and el.first.is_visible():
+            el.first.click(timeout=5000)
+            hit = "agree_to_all"
+    except Exception:
+        pass
+    if not hit:
+        hit = click_text(page, COOKIE_WORDS)
+    if hit:
+        settle(page)
+    if log is not None:
+        log.append(f"cookie banner: {hit}")
+    return hit
+
+
 def blocked(page):
     try:
         t = page.title()
@@ -184,8 +203,7 @@ def scout(ctx, page, log):
     for name, h in links:
         page.goto(h, wait_until="domcontentloaded", timeout=45000)
         settle(page)
-        if click_text(page, COOKIE_WORDS):
-            settle(page)
+        accept_cookies(page)
         snapshot(page, log, f"performance page ({name})")
         hit = click_text(page, BUY_WORDS)
         log.append(f"buy click: {hit}")
@@ -228,8 +246,7 @@ def run(p, log):
         if blocked(page):
             return "still blocked by Cloudflare through the proxy"
         log.append("cloudflare: passed")
-        if click_text(page, COOKIE_WORDS):
-            settle(page)
+        accept_cookies(page, log)
         user, pw = os.environ.get("PILETIMAAILM_USER"), os.environ.get("PILETIMAAILM_PASS")
         if not (user and pw):
             return "Cloudflare passed, but PILETIMAAILM_USER / PILETIMAAILM_PASS secrets are missing"
@@ -287,13 +304,16 @@ def run(p, log):
         pwb.fill(pw)
         submitted = None
         try:
-            pwb.press("Enter", timeout=5000)
-            submitted = "enter"
+            btn = pwb.locator("xpath=ancestor::form[1]").locator("input[type=submit], button[type=submit], button")
+            if btn.count():
+                btn.first.click(timeout=5000)
+                submitted = "form button"
         except Exception:
+            pass
+        if not submitted:
             try:
-                btn = pwb.locator("xpath=ancestor::form[1]").locator("input[type=submit], button[type=submit], button").first
-                btn.click(timeout=5000)
-                submitted = "button"
+                pwb.press("Enter", timeout=5000)
+                submitted = "enter"
             except Exception:
                 pass
         log.append(f"login submitted via: {submitted}")
