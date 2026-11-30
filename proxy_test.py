@@ -349,14 +349,16 @@ def scout(ctx, page, log):
         crumbs = "?"
     held = "soodustus" in crumbs.lower() or "ostja" in crumbs.lower() or "/seat_marked" in pg.url or "discount" in pg.url
     log.append(f"checkout step now: {crumbs} | held: {held}")
-    # 5. Release the seats again - this is only a test
-    try:
-        pg.locator("#cancel_button, input[value='Loobu ostust']").first.click(timeout=8000)
-        settle(pg, 3)
-        log.append("released with Loobu ostust")
-    except Exception as e:
-        log.append(f"release error: {type(e).__name__}")
-    return (f"'{name}' {sec['name']}: picked 2 seats ({picked.get('how')}), confirmed, checkout step '{crumbs}', then released (test only)")
+    # 5. Hold test: keep the seats and tell Dajana right away so she can look on her phone
+    if held:
+        buy_url = pg.url.split("/discount")[0].split("/seat_marked")[0]
+        if not buy_url.endswith("/buy"):
+            buy_url = buy_url.rstrip("/") + "/buy"
+        tg(f"HOLD TEST: 2 seats held for {name} ({sec['name']}), {time.strftime('%H:%M')} UTC.\n"
+           f"Open on your phone, logged in to the bot account:\n{buy_url}\n"
+           f"Do they show as yours? The hold ends by itself in about 10 minutes.")
+        log.append(f"hold kept for the phone test: {buy_url}")
+    return (f"'{name}' {sec['name']}: picked 2 seats ({picked.get('how')}), confirmed, checkout step '{crumbs}', seats kept for the phone test")
 
 
 def run(p, log):
