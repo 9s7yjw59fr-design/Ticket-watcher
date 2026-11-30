@@ -349,6 +349,7 @@ def scout(ctx, page, log):
             return {label: (area ? area + ', ' : '') + 'rida ' + row(seats[0]) + ', kohad ' + nums.join(' ja '), when: dt ? dt.innerText.trim() : ''};
         }""")
         STATE["labels"], STATE["when"] = lab["label"], lab["when"]
+        STATE["seat_ids"] = pg.evaluate("() => Array.from(document.querySelectorAll('[data-bot-pick]')).map(e => e.id)")
         log.append(f"seat labels: {lab}")
     except Exception as e:
         log.append(f"seat label error: {type(e).__name__}")
@@ -384,13 +385,27 @@ def scout(ctx, page, log):
     release_at = datetime.now(tz) + timedelta(seconds=HANDOVER_SECONDS)
     tg(f"TEST - seats held for you\n{name.title()} {when}\n{sec['name']}: {labels}\n\n"
        f"1. Tap the link (Safari, logged in)\n2. Tap {sec['name']}\n"
-       f"3. At {release_at:%H:%M:%S} the seats turn blue - tap them, then Kinnita valik\n\n{buy_url}\n\n(Test: no need to pay.)")
+       f"3. At {release_at:%H:%M:%S} the seats turn blue (if not, reload and tap {sec['name']} again) - tap them, then Kinnita valik\n\n{buy_url}\n\n(Test: no need to pay.)")
     time.sleep(HANDOVER_SECONDS)
     try:
         pg.locator("#cancel_button, input[value='Loobu ostust']").first.click(timeout=8000)
         settle(pg, 2)
         log.append("released on countdown")
-        tg(f"Released now: {labels}. Tap them.")
+        tg(f"Released now: {labels}. Tap them. If they are not blue, reload the page and tap {sec['name']} again.")
+        try:
+            # Check from a fresh look whether the two seats really became free
+            ids = STATE.get("seat_ids", [])
+            time.sleep(3)
+            pg.goto(buy_url, wait_until="load", timeout=60000)
+            settle(pg, 4)
+            pg.locator(f"#screens_list li[data-screen='{sec['id']}']").click(timeout=10000)
+            pg.wait_for_function("() => document.querySelectorAll('#seat_selector_holder .seat').length > 5", timeout=20000)
+            st = pg.evaluate("ids => ids.map(i => { const e = document.getElementById(i); return e ? e.getAttribute('class') : 'missing' })", ids)
+            log.append(f"after release, held seats look like: {st}")
+            free_now = all("available" in (c or "") for c in st) if st else False
+            tg(f"Check: after release the 2 seats show as {'FREE' if free_now else 'NOT free'} ({', '.join(c.split()[-1] for c in st)})")
+        except Exception as e2:
+            log.append(f"release check error: {type(e2).__name__}")
     except Exception as e:
         log.append(f"release error: {type(e).__name__}")
         tg("Could not release the seats; they free up by themselves within 10 minutes.")
