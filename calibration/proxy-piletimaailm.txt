@@ -1,6 +1,19 @@
 # piletimaailm proxy test
+proxy session: new (sticky)
 browser: new headless
 ip check failed: Error
+
+attempt 1 hit a proxy connection error, retrying with a new IP
+proxy session: new (sticky)
+browser: new headless
+ip check failed: Error
+
+attempt 2 hit a proxy connection error, retrying with a new IP
+proxy session: new (sticky)
+browser: new headless
+ip check failed: Error
+
+attempt 3 hit a proxy connection error, retrying with a new IP
 
 RESULT: crash: Error: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.piletimaailm.com/
 Call log:
