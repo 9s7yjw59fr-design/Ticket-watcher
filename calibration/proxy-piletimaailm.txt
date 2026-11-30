@@ -11,8 +11,7 @@ input type=submit name=commit placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 cloudflare: passed
 cookie banner: None
-login opener try 1: None
-login opener try 2: Logi sisse
+login opener try 1: Logi sisse
 
 ## login form
 url: https://www.piletimaailm.com/#
@@ -24,9 +23,14 @@ input type=password name=password placeholder=
 input type=submit name=commit placeholder=
 input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
 input type=submit name=commit placeholder=
+input type=checkbox name=permit_necessary placeholder=
+input type=checkbox name=permit_statistics placeholder=
+input type=checkbox name=permit_marketing placeholder=
+input type=submit name=agree_to_all placeholder=
+input type=submit name=save_only_selected placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 login form html: <div class="minu_piletimaailm_items"> <div id="minu_piletimaailm_login" style=""> <form action="/badgers" method="post"> <div id="minu_piletimaailm_login_wrapper"> <label class="menu">E-mail</label> <input class="menu" id="email" name="email" type="text" value=""> <label class="menu">Parool</label> <input class="menu" id="password" name="password" type="password" value=""> <input class="btn btn-black pull-right button" name="commit" type="submit" value=""> </div> </form> <div class="clear"></div> </div> <a href="#" id="minu_piletimaailm_login_link" style="display: none;"><i class="icon-fixed-width icon-signin icon-large"></i> Logi sisse</a> <a href="/password_reminders/new" class=""><i class="icon-fixed-width icon-ambulance icon-large"></i> Taasta parool</a> <a href="/registrations/new" class=""><i class="icon-fixed-width icon-align-justify icon-large"></i> Registreeru kliendiks</a> </div>
-cookie banner: None
+cookie banner: agree_to_all
 login submitted via: form button
 
 ## after submit
@@ -76,6 +80,48 @@ input type=submit name=commit placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 date buy links: 1 https://www.piletimaailm.com/performances/153690/buy
 seat plan still empty after 20 s
+network on seat page:
+  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
+  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
+  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
+  200 script https://www.piletimaailm.com/javascripts/shop.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
+  200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-regular.woff2 (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-600.woff2 (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-italic.woff2 (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-500.woff2 (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-regular.woff (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-600.woff (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-italic.woff (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-500.woff (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-regular.ttf (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-600.ttf (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-italic.ttf (net::ERR_FAILED)
+  FAILED font https://www.piletimaailm.com/font/open-sans-v29-latin_cyrillic-ext_cyrillic-500.ttf (net::ERR_FAILED)
+  200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
+  200 script https://www.googletagmanager.com/gtag/js
+  200 script https://www.googletagmanager.com/gtm.js
+  200 script https://www.googletagmanager.com/gtag/js
+  200 script https://connect.facebook.net/en_US/fbevents.js
+  200 script https://connect.facebook.net/signals/config/2333989044081014
+  204 xhr https://www.piletimaailm.com/cdn-cgi/rum
+  204 fetch https://region1.analytics.google.com/g/collect
+  FAILED fetch https://region1.analytics.google.com/g/collect (net::ERR_ABORTED)
+console errors:
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
+  error: Failed to load resource: net::ERR_FAILED
 
 ## date buy page
 url: https://www.piletimaailm.com/performances/153690/buy
