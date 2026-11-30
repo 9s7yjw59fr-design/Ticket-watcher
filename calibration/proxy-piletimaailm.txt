@@ -8,11 +8,6 @@ input type=text name=performance[full_name_et] placeholder=Otsi üritust
 input type=submit name=commit placeholder=
 input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
 input type=submit name=commit placeholder=
-input type=checkbox name=permit_necessary placeholder=
-input type=checkbox name=permit_statistics placeholder=
-input type=checkbox name=permit_marketing placeholder=
-input type=submit name=agree_to_all placeholder=
-input type=submit name=save_only_selected placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 cloudflare: passed
 cookie banner: agree_to_all
@@ -34,12 +29,45 @@ cookie banner: None
 login submitted via: form button
 
 ## after submit
-logout text found: False
-password field still visible: True
+logout text found: True
+password field still visible: False
 error text found: False
-url after submit: https://www.piletimaailm.com/badgers
-messages on page: Vigane kasutajanimi või parool
-account menu text: Logi sisse Taasta parool Registreeru kliendiks
-account menu after reload: Logi sisse Taasta parool Registreeru kliendiks
+url after submit: https://www.piletimaailm.com/
+messages on page: 
+account menu text: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
+account menu after reload: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
 
-RESULT: Cloudflare passed, login result unclear
+## login check after reload
+account/logout text: True
+'Logi sisse' still shown: False
+
+piletimaailm links found: 6
+  ukskord-liibanonis: https://www.piletimaailm.com/performances/141493-ukskord-liibanonis
+  lehman-brothers: https://www.piletimaailm.com/performances/97714-lehman-brothers
+  hamlet: https://www.piletimaailm.com/performances/147876-hamlet
+  hamlet: https://www.piletimaailm.com/performances/153690/buy
+  prima-facie: https://www.piletimaailm.com/performances/147827-prima-facie
+  rahamaa: https://www.piletimaailm.com/performances/135039-rahamaa
+
+## performance page (ukskord-liibanonis)
+url: https://www.piletimaailm.com/performances/141493-ukskord-liibanonis
+title: Ükskord Liibanonis, Once Upon a Time in Lebanon | Piletimaailm
+input type=text name=performance[full_name_en] placeholder=Search for events
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+buy click: Buy
+
+## after buy click
+url: https://www.piletimaailm.com/content_documents/875
+title: Buying Instructions | Piletimaailm
+input type=text name=performance[full_name_en] placeholder=Search for events
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+
+## seat map
+url: https://www.piletimaailm.com/content_documents/875
+shapes: {'svg': 0, 'circle': 0, 'rect': 0, 'canvas': 0, 'seatClass': 0, 'dataSeat': 0, 'classes': []}
+seat samples: 
+basket button visible: False
+
+RESULT: Cloudflare passed and login OK. opened tickets for 'ukskord-liibanonis', seat map recorded, basket button seen: False
