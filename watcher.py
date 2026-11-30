@@ -200,6 +200,9 @@ def draama_confirm(watch, state, key, s, label, day, preferred, t, was):
     because fewer than 2 seats are really free). Returns False to fall back to the plain alert."""
     if not SET.get("confirm_draamateater", True) or "piletimaailm" not in s["link"]:
         return False
+    if not os.environ.get("PROXY_SERVER"):
+        state["sessions"][key] = was or "sold_out"   # no proxy in this run: decide nothing, no alert
+        return True
     pm = state.setdefault("pm", {})
     info = pm.get(key, {})
     if was == "thin" and info.get("at") and \
@@ -211,10 +214,8 @@ def draama_confirm(watch, state, key, s, label, day, preferred, t, was):
     if budget.get("day") != today:
         budget.update(day=today, n=0)
     if budget["n"] >= SET.get("max_seat_checks_per_day", 20):
-        if was == "thin":
-            state["sessions"][key] = "thin"
-            return True
-        return False
+        state["sessions"][key] = "thin"
+        return True
     budget["n"] += 1
     try:
         from pm_check import free_seats
@@ -223,7 +224,12 @@ def draama_confirm(watch, state, key, s, label, day, preferred, t, was):
         print(f"seat check error: {e}")
         areas = None
     if not areas:
-        return False                      # could not confirm: send the normal alert, don't miss it
+        # Could not read the real seat count: no alert now, try again on the next run.
+        state["sessions"][key] = "thin"
+        pm[key] = {"at": (t - timedelta(minutes=SET.get("thin_recheck_min", 120) - 10)).isoformat(),
+                   "areas": None}
+        print(f"{watch['name']} {label}: seat count not readable, no alert, retry in about 10 min")
+        return True
     n = SET.get("tickets", 2)
     best = max(areas, key=lambda a: a["free"])
     pm[key] = {"at": t.isoformat(), "areas": areas}
