@@ -1,20 +1,87 @@
 # piletimaailm proxy test
 proxy session: new (sticky)
 browser: new headless
-ip check failed: Error
+proxy exit country: EE
+proxy password has sticky session: True
 
-attempt 1 hit a proxy connection error, retrying with a new IP
-proxy session: new (sticky)
-browser: new headless
-ip check failed: Error
+## home
+url: https://www.piletimaailm.com/
+title: Piletimaailm
+input type=text name=performance[full_name_et] placeholder=Otsi üritust
+input type=submit name=commit placeholder=
+input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+cloudflare: passed
+cookie banner: agree_to_all
+login opener try 1: Logi sisse
 
-attempt 2 hit a proxy connection error, retrying with a new IP
-proxy session: new (sticky)
-browser: new headless
-ip check failed: Error
+## login form
+url: https://www.piletimaailm.com/#
+title: Piletimaailm
+input type=text name=performance[full_name_et] placeholder=Otsi üritust
+input type=submit name=commit placeholder=
+input type=text name=email placeholder=
+input type=password name=password placeholder=
+input type=submit name=commit placeholder=
+input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+login form html: <div class="minu_piletimaailm_items"> <div id="minu_piletimaailm_login" style=""> <form action="/badgers" method="post"> <div id="minu_piletimaailm_login_wrapper"> <label class="menu">E-mail</label> <input class="menu" id="email" name="email" type="text" value=""> <label class="menu">Parool</label> <input class="menu" id="password" name="password" type="password" value=""> <input class="btn btn-black pull-right button" name="commit" type="submit" value=""> </div> </form> <div class="clear"></div> </div> <a href="#" id="minu_piletimaailm_login_link" style="display: none;"><i class="icon-fixed-width icon-signin icon-large"></i> Logi sisse</a> <a href="/password_reminders/new" class=""><i class="icon-fixed-width icon-ambulance icon-large"></i> Taasta parool</a> <a href="/registrations/new" class=""><i class="icon-fixed-width icon-align-justify icon-large"></i> Registreeru kliendiks</a> </div>
+cookie banner: None
+login submitted via: form button
 
-attempt 3 hit a proxy connection error, retrying with a new IP
+## after submit
+logout text found: True
+password field still visible: False
+error text found: False
+url after submit: https://www.piletimaailm.com/
+messages on page: 
+account menu text: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
+account menu after reload: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
 
-RESULT: crash: Error: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.piletimaailm.com/
-Call log:
-navigating to "https://www.pilet
+## login check after reload
+account/logout text: True
+'Logi sisse' still shown: False
+
+piletimaailm links found: 6
+  ukskord-liibanonis: https://www.piletimaailm.com/performances/141493-ukskord-liibanonis
+  lehman-brothers: https://www.piletimaailm.com/performances/97714-lehman-brothers
+  hamlet: https://www.piletimaailm.com/performances/147876-hamlet
+  hamlet: https://www.piletimaailm.com/performances/153690/buy
+  prima-facie: https://www.piletimaailm.com/performances/147827-prima-facie
+  rahamaa: https://www.piletimaailm.com/performances/135039-rahamaa
+prima-facie: 0 dates on sale
+rahamaa: 0 dates on sale
+ukskord-liibanonis: 0 dates on sale
+lehman-brothers: 0 dates on sale
+hamlet: 1 dates on sale
+  153690/buy?lang=et_EE: free per area [0, 18]
+
+## sections
+[{'id': '252014', 'name': 'Põrand', 'free': 0}, {'id': '252015', 'name': 'Rõdud', 'free': 18}]
+seat plan opened for section Rõdud
+seat classes: [['number', 159], ['tick darkblue ', 50], ['hall-element seat darkgreen taken', 50], ['tick darkgreen ', 50], ['hall-element seat darkviolet taken', 47], ['tick darkviolet ', 47], ['hall-element seat darkblue taken', 32], ['hall-element unused-area', 32], ['hall-element comment', 24], ['hall-element seat darkblue available', 18], ['hall-element row-marker', 16], ['hall-element seat cyan taken', 8]]
+seat samples:
+  div id=seat_58391411 class=hall-element seat darkblue available style=position: absolute; left: 320px; top: 12
+  div id=seat_58391412 class=hall-element seat darkblue available style=position: absolute; left: 620px; top: 65
+  div id=comment_58391413 class=hall-element comment style=left: 695px; top: 620px;
+  div id=seat_58391414 class=hall-element seat darkgreen taken style=position: absolute; left: 590px; top: 23
+  div id=seat_58391415 class=hall-element seat darkgreen taken style=position: absolute; left: 350px; top: 29
+  div id=seat_58391416 class=hall-element seat darkgreen taken style=position: absolute; left: 695px; top: 32
+  div id=seat_58391417 class=hall-element seat darkblue available style=position: absolute; left: 590px; top: 65
+  div id=seat_58391418 class=hall-element seat darkblue available style=position: absolute; left: 680px; top: 65
+free seat candidates: {'free': 18, 'cls': 'hall-element seat darkblue available', 'how': 'side by side', 'at': ['230px/65px', '260px/65px']}
+seat labels: {'label': 'III rõdu, rida 3, kohad 1 ja 2', 'when': 'L 12.12.2026 19:00'}
+picked seat classes after click: ['hall-element seat darkblue active', 'hall-element seat darkblue active']
+
+## after Kinnita valik
+url: https://www.piletimaailm.com/performances/153690/discount/new
+title: Piletimaailm
+input type=submit name=None placeholder=
+clickables: Jätka | [email]
+checkout step now: Soodustused | held: True
+released on countdown
+after release, held seats look like: ['hall-element seat darkblue available', 'hall-element seat darkblue available']
+
+RESULT: Cloudflare passed and login OK. handover test for 'hamlet' Rõdud III rõdu, rida 3, kohad 1 ja 2: held, released at 17:03:55
