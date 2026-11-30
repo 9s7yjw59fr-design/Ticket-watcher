@@ -285,6 +285,60 @@ def seat_facts(pg, log, label):
         log.append(f"seat facts error: {type(e).__name__}")
 
 
+def sum_value(pg):
+    """Euro total shown on the Summa button, or 0 when nothing is chosen."""
+    try:
+        loc = pg.locator("button:visible, [role=button]:visible").filter(has_text=re.compile(r"Summa", re.I))
+        if loc.count() == 0:
+            return 0.0
+        m = re.search(r"(\d+[.,]\d{2})", loc.first.inner_text(timeout=800))
+        return float(m.group(1).replace(",", ".")) if m else 0.0
+    except Exception:
+        return 0.0
+
+
+def pick_two_seats(pg, log):
+    """Click seats one by one and keep only clicks that raise the total, until 2 are chosen."""
+    seats = pg.locator("[data-seat], [data-seat-id], svg circle.place")
+    n = seats.count()
+    try:
+        sample = pg.evaluate("""() => [...document.querySelectorAll('[data-seat],[data-seat-id],svg circle.place')]
+            .slice(0, 400).map(e => [...e.attributes].filter(a => !['cx','cy','r','d','transform','id'].includes(a.name))
+            .map(a => a.name + '=' + String(a.value).slice(0, 20)).join(' '))
+            .reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {})""")
+        top = sorted(sample.items(), key=lambda x: -x[1])[:8]
+        log.append("seat attribute patterns: " + " || ".join(f"{k} x{v}" for k, v in top))
+    except Exception as e:
+        log.append(f"seat sample error: {type(e).__name__}")
+    chosen, tried, total = 0, 0, sum_value(pg)
+    order = list(range(n))
+    # start from the middle of the list, where free seats are more likely than in the front rows
+    order = order[n // 2:] + order[:n // 2]
+    for i in order:
+        if chosen >= 2 or tried >= 80:
+            break
+        tried += 1
+        try:
+            seats.nth(i).click(timeout=1500, force=True)
+        except Exception:
+            continue
+        time.sleep(1.2)
+        new = sum_value(pg)
+        if new > total + 0.001:
+            chosen += 1
+            total = new
+        elif new < total - 0.001:
+            # that click removed a seat we had chosen; put it back
+            try:
+                seats.nth(i).click(timeout=1500, force=True)
+                time.sleep(1)
+                total = sum_value(pg)
+            except Exception:
+                pass
+    log.append(f"seats chosen: {chosen} after {tried} clicks, total now {total}")
+    return chosen
+
+
 def seatmap_steps(buy, log):
     """Pick a sector with plenty of seats, then try to pick 2 seats."""
     sec = buy.get_by_text(re.compile(r"^\s*(Sektor|PARTER|Parter|Rõdu|RÕDU|Saal|SAAL)\b.*20\+\s*$")).locator("visible=true")
@@ -302,25 +356,7 @@ def seatmap_steps(buy, log):
     hit = click_text(buy, ["Parimad kohad", "Vali parimad kohad", "Best available", "Automaatne valik"])
     log.append(f"best-available button: {hit}")
     if not hit:
-        picked = 0
-        for sel in ["[data-seat]:not([class*=taken i]):not([class*=sold i])", "svg circle[class*=free i]",
-                    "svg circle[class*=avail i]", "svg [class*=seat i][class*=free i]", "svg circle"]:
-            loc = buy.locator(sel)
-            n = loc.count()
-            if n == 0:
-                continue
-            for i in range(min(n, 400)):
-                try:
-                    loc.nth(i).click(timeout=1500)
-                    picked += 1
-                    time.sleep(1)
-                except Exception:
-                    pass
-                if picked >= 2:
-                    break
-            log.append(f"seat clicks via {sel}: {picked} (of {n})")
-            if picked:
-                break
+        pick_two_seats(buy, log)
     time.sleep(3)
     seat_facts(buy, log, "after seat choice")
 
