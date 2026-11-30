@@ -83,20 +83,20 @@ clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Mu
 date buy links: 1 https://www.piletimaailm.com/performances/153690/buy
 seat plan still empty after 20 s
 inline seat scripts:
-   //<![CDATA[ window.dataLayer = window.dataLayer || []; (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-KDLTH3MM"); window.dataLayer.push({"event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view","event_name":"Hamlet"}); //]]> 
-   //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view","event_name":"Hamlet"}); //]]> 
+   //<![CDATA[ window.dataLayer = window.dataLayer || []; (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-KDLTH3MM"); window.dataLayer.push({"performance_id":153690,"event_name":"Hamlet","event":"seat_selection_view","event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater"}); //]]> 
+   //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"performance_id":153690,"event_name":"Hamlet","event":"seat_selection_view","event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater"}); //]]> 
    //<![CDATA[ var performance_id = 153690; var web_max_ticket_count = 8; connectSeatpush("https://queue.piletimaailm.com/sp/p", 153690); //]]> 
 webdriver flag seen by page: None
 connectSeatpush source:
   function connectSeatpush(url, performanceId) {   seatpushSource = new EventSource(url + "/" + performanceId);   seatpushSource.onmessage = function(e) {     var seats = JSON.parse(e.data);     updateElements(seats);   };   seatpushSource.onopen = function() { juggernaut_online = true; };   seatpushSource.onerror = function() { juggernaut_online = false; }; }
 same exit IP as at start: True
 network on seat page:
-  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
-  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
-  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
-  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
   200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
+  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
+  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
   200 script https://www.piletimaailm.com/javascripts/shop.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
+  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
   200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
   REQ eventsource https://queue.piletimaailm.com/sp/p/153690
   200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
@@ -137,4 +137,4 @@ clickables: Jätka | [email]
 checkout step now: Soodustused | held: True
 released on countdown
 
-RESULT: Cloudflare passed and login OK. handover test for 'hamlet' Rõdud III rõdu, rida 3, kohad 1 ja 2: held, released at 16:27:15
+RESULT: Cloudflare passed and login OK. handover test for 'hamlet' Rõdud III rõdu, rida 3, kohad 1 ja 2: held, released at 16:31:46
