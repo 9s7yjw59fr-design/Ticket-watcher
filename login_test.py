@@ -299,7 +299,9 @@ def sum_value(pg):
 
 def pick_two_seats(pg, log):
     """Click seats one by one and keep only clicks that raise the total, until 2 are chosen."""
-    seats = pg.locator("[data-seat], [data-seat-id], svg circle.place")
+    seats = pg.locator("svg circle.place[data-seat-status='0']")
+    if seats.count() == 0:
+        seats = pg.locator("[data-seat], [data-seat-id], svg circle.place")
     n = seats.count()
     try:
         sample = pg.evaluate("""() => [...document.querySelectorAll('[data-seat],[data-seat-id],svg circle.place')]
@@ -412,6 +414,15 @@ def basket_discovery(ctx, log):
             added = "Summa button"
         except Exception as e:
             log.append(f"Summa click failed: {type(e).__name__}")
+    if added:
+        time.sleep(3)
+        page_facts(buy, log, "after Summa")
+        final = click_text(buy, ["Lisa ostukorvi"])
+        log.append(f"Lisa ostukorvi clicked: {final}")
+        if final:
+            added = "Summa + Lisa ostukorvi"
+        else:
+            added = None
     added = added or click_text(buy, BASKET_WORDS)
     if not added:
         for fr in buy.frames[1:]:
@@ -430,7 +441,7 @@ def basket_discovery(ctx, log):
         pass
     if not added:
         return f"reached '{title}' but no basket button found"
-    return f"2 seats chosen and '{added}' pressed for '{title}' - please check your Piletilevi basket"
+    return f"2 seats added to basket for '{title}' - please check your Piletilevi basket"
 
 
 def login(p, site, home, user, pw, log):
