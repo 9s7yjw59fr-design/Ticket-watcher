@@ -358,6 +358,24 @@ def run(p, log):
         else:
             return "login submitted, but the page kept reloading"
         log.append(f"\n## after submit\nlogout text found: {out}\npassword field still visible: {still_pw}\nerror text found: {err}")
+        try:
+            log.append(f"url after submit: {page.url.split('?')[0]}")
+            msgs = page.evaluate("""() => Array.from(document.querySelectorAll(
+                '.alert, .flash, .notice, .error, .errors, [class*=flash], [class*=alert], [class*=notice], [class*=error]'))
+                .map(e => e.innerText.trim()).filter(t => t && t.length < 200).slice(0, 6)""")
+            log.append("messages on page: " + " | ".join(re.sub(r"\S+@\S+", "[email]", m) for m in msgs))
+            menu = page.evaluate("""() => { const m = document.querySelector('.minu_piletimaailm_items');
+                return m ? m.innerText.replace(/\\s+/g, ' ').trim().slice(0, 300) : 'no menu' }""")
+            log.append("account menu text: " + re.sub(r"\S+@\S+", "[email]", menu))
+            page.goto("https://www.piletimaailm.com/", wait_until="domcontentloaded", timeout=45000)
+            settle(page)
+            menu2 = page.evaluate("""() => { const m = document.querySelector('.minu_piletimaailm_items');
+                return m ? m.innerText.replace(/\\s+/g, ' ').trim().slice(0, 300) : 'no menu' }""")
+            log.append("account menu after reload: " + re.sub(r"\S+@\S+", "[email]", menu2))
+            if re.search(r"logi välja|välju|minu piletid|minu andmed", menu2, re.I):
+                out = True
+        except Exception as e:
+            log.append(f"after-submit details error: {type(e).__name__}")
         if err:
             return "Cloudflare passed, login error (check PILETIMAAILM_USER / PILETIMAAILM_PASS)"
         if out or not still_pw:
