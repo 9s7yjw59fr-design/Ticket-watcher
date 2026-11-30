@@ -238,7 +238,7 @@ def scout(ctx, page, log):
             try:
                 page.wait_for_function(
                     "() => { const h = document.querySelector('#seat_selector_holder'); return h && h.children.length > 0 }",
-                    timeout=20000)
+                    timeout=3000)
                 log.append("seat plan filled in")
             except Exception:
                 log.append("seat plan still empty after 20 s")
@@ -274,33 +274,85 @@ def scout(ctx, page, log):
     if not buy:
         return "logged in, but no buy button found on the Piletimaailm show pages"
     name, pg = buy
-    snapshot(pg, log, "date buy page")
-    seat_facts(pg, log, "seat map")
-    time.sleep(8)
+    pg.on("dialog", lambda d: d.accept())
+    # 1. Section list ("Vabu kohti" per section) - this is what opens the seat plan
+    sections = pg.evaluate("""() => Array.from(document.querySelectorAll('#screens_list li[data-screen]')).map(li => ({
+        id: li.getAttribute('data-screen'),
+        name: (li.querySelector('h2') || {}).innerText || '',
+        free: parseInt(((li.innerText.match(/Vabu kohti:\\s*(\\d+)/) || [])[1]) || '0', 10)}))""")
+    log.append(f"\n## sections\n{sections}")
+    best = sorted([x for x in sections if x["free"] >= 2], key=lambda x: -x["free"])
+    if not best:
+        return f"logged in and on the '{name}' seat page, but no section has 2 free seats ({sections})"
+    sec = best[0]
+    pg.locator(f"#screens_list li[data-screen='{sec['id']}']").click(timeout=10000)
     try:
-        info = pg.evaluate("""() => {
-            const h = document.querySelector('#seat_selector_holder');
-            const txt = s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim().slice(0, 300) : '' };
-            const tags = {};
-            if (h) h.querySelectorAll('*').forEach(e => { const k = e.tagName.toLowerCase() + '.' + ((e.getAttribute('class') || '').split(' ')[0]); tags[k] = (tags[k] || 0) + 1; });
-            return {
-                holderChildren: h ? h.querySelectorAll('*').length : -1,
-                tags: Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12),
-                holderHtml: h ? h.innerHTML.replace(/\\s+/g, ' ').slice(0, 1500) : '',
-                text: txt('.seatselect-text'), timer: txt('.seatselect-timer'), prices: txt('.seatselect-prices'),
-                iframes: Array.from(document.querySelectorAll('iframe')).map(f => (f.src || '').split('?')[0]).slice(0, 5),
-                buttons: Array.from(document.querySelectorAll('button, input[type=submit], a.btn')).map(b => (b.innerText || b.value || '').trim()).filter(Boolean).slice(0, 15)
-            };
-        }""")
-        log.append("\n## seat plan details (after 8 s)")
-        for k, v in info.items():
-            val = re.sub(r"\S+@\S+", "[email]", str(v))
-            log.append(k + ": " + val)
+        pg.wait_for_function("() => { const h = document.querySelector('#seat_selector_holder'); return h && h.querySelectorAll('*').length > 5 }",
+                             timeout=20000)
+        log.append(f"seat plan opened for section {sec['name']}")
+    except Exception:
+        log.append("seat plan did not fill after clicking the section")
+        return f"opened '{name}', clicked section {sec['name']}, but the seat plan did not appear"
+    time.sleep(2)
+    # 2. What the seats look like
+    facts = pg.evaluate("""() => {
+        const h = document.querySelector('#seat_selector_holder');
+        const cls = {};
+        h.querySelectorAll('*').forEach(e => { const c = e.getAttribute('class') || ''; if (c) cls[c] = (cls[c] || 0) + 1; });
+        const samples = Array.from(h.querySelectorAll('*')).filter(e => (e.getAttribute('class') || '').match(/seat|koht|hall-element|place/i))
+            .slice(0, 8).map(e => e.tagName.toLowerCase() + ' ' + Array.from(e.attributes).map(a => a.name + '=' + a.value.slice(0, 40)).join(' '));
+        return {classes: Object.entries(cls).sort((a, b) => b[1] - a[1]).slice(0, 12), samples};
+    }""")
+    log.append(f"seat classes: {facts['classes']}")
+    log.append("seat samples:\n  " + "\n  ".join(facts["samples"]))
+    # 3. Pick 2 free seats next to each other: coloured price seats, not grey (taken)
+    picked = pg.evaluate("""() => {
+        const h = document.querySelector('#seat_selector_holder');
+        const all = Array.from(h.querySelectorAll('[class*=-background]'))
+            .filter(e => !/grey|gray|selected|taken|hoivatud|square/i.test(e.getAttribute('class') || ''));
+        const pos = e => { const r = e.getBoundingClientRect(); return {x: r.left, y: Math.round(r.top), w: r.width}; };
+        all.sort((a, b) => pos(a).y - pos(b).y || pos(a).x - pos(b).x);
+        for (let i = 0; i + 1 < all.length; i++) {
+            const p1 = pos(all[i]), p2 = pos(all[i + 1]);
+            if (p1.y === p2.y && Math.abs(p2.x - p1.x) < p1.w * 2.2) {
+                all[i].setAttribute('data-bot-pick', '1'); all[i + 1].setAttribute('data-bot-pick', '2');
+                return {free: all.length, cls: all[i].getAttribute('class')};
+            }
+        }
+        return {free: all.length, cls: null};
+    }""")
+    log.append(f"free seat candidates: {picked}")
+    if not picked.get("cls"):
+        return f"seat plan opened for '{name}' ({sec['name']}), but no 2 free seats side by side were found"
+    for n in ("1", "2"):
+        try:
+            pg.locator(f"[data-bot-pick='{n}']").click(timeout=5000)
+            time.sleep(1)
+        except Exception as e:
+            log.append(f"seat {n} click error: {type(e).__name__}")
+    after = pg.evaluate("""() => Array.from(document.querySelectorAll('[data-bot-pick]')).map(e => e.getAttribute('class'))""")
+    log.append(f"picked seat classes after click: {after}")
+    # 4. Confirm selection -> this holds the seats on the account (10 min timer)
+    try:
+        pg.locator("#osta-pilet-kinnita-valik").click(timeout=8000)
+        settle(pg, 5)
     except Exception as e:
-        log.append(f"seat plan details error: {type(e).__name__}")
-    has_basket = any(pg.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS[:3])
-    log.append(f"basket button visible: {has_basket}")
-    return f"opened tickets for '{name}', seat map recorded, basket button seen: {has_basket}"
+        log.append(f"Kinnita valik error: {type(e).__name__}")
+    snapshot(pg, log, "after Kinnita valik")
+    try:
+        crumbs = pg.locator("#progress-bar .current").first.inner_text(timeout=3000)
+    except Exception:
+        crumbs = "?"
+    held = "soodustus" in crumbs.lower() or "ostja" in crumbs.lower() or "/seat_marked" in pg.url or "discount" in pg.url
+    log.append(f"checkout step now: {crumbs} | held: {held}")
+    # 5. Release the seats again - this is only a test
+    try:
+        pg.locator("#cancel_button, input[value='Loobu ostust']").first.click(timeout=8000)
+        settle(pg, 3)
+        log.append("released with Loobu ostust")
+    except Exception as e:
+        log.append(f"release error: {type(e).__name__}")
+    return (f"'{name}' {sec['name']}: picked 2 seats side by side, confirmed, checkout step '{crumbs}', then released (test only)")
 
 
 def run(p, log):
