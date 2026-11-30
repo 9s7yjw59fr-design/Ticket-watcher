@@ -221,7 +221,7 @@ def scout(ctx, page, log):
                 ctx.unroute_all(behavior="ignoreErrors")
             except TypeError:
                 ctx.unroute_all()
-            ctx.route(re.compile(r".*\.(mp4|webm|woff2?|ttf)(\?.*)?$", re.I), lambda r: r.abort())
+            ctx.route(re.compile(r".*\.(mp4|webm)(\?.*)?$", re.I), lambda r: r.abort())
             net, cons = [], []
             page.on("console", lambda m: cons.append(f"{m.type}: {m.text[:150]}") if m.type in ("error", "warning") else None)
             page.on("requestfailed", lambda r: net.append(f"FAILED {r.resource_type} {r.url.split('?')[0][:120]} ({r.failure})"))
@@ -237,6 +237,16 @@ def scout(ctx, page, log):
                 log.append("seat plan filled in")
             except Exception:
                 log.append("seat plan still empty after 20 s")
+            try:
+                html = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[email]", page.content())
+                commit("calibration/piletimaailm-buy.html", html)
+                scripts = page.evaluate("""() => Array.from(document.querySelectorAll('script:not([src])'))
+                    .map(s => s.textContent).filter(t => /seat|koht|plan|holder/i.test(t))
+                    .map(t => t.replace(/\\s+/g, ' ').slice(0, 1500))""")
+                log.append("inline seat scripts:\n  " + "\n  ".join(re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[email]", x) for x in scripts[:5]))
+                log.append("webdriver flag seen by page: " + str(page.evaluate("() => navigator.webdriver")))
+            except Exception as e:
+                log.append(f"html dump error: {type(e).__name__}")
             log.append("network on seat page:\n  " + "\n  ".join(net[:60]))
             log.append("console errors:\n  " + "\n  ".join(cons[:20]))
             accept_cookies(page)
@@ -278,9 +288,23 @@ def run(p, log):
     server, puser, ppass = (os.environ.get(k) for k in ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS"))
     if not (server and puser and ppass):
         return "proxy secrets missing (PROXY_SERVER, PROXY_USER, PROXY_PASS)"
-    b = p.chromium.launch(proxy={"server": server, "username": puser, "password": ppass})
+    proxy = {"server": server, "username": puser, "password": ppass}
+    stealth_args = ["--disable-blink-features=AutomationControlled"]
     try:
-        ctx = b.new_context(user_agent=UA, locale="et-EE", viewport={"width": 1280, "height": 900})
+        # Chrome's "new" headless mode behaves like a normal desktop browser.
+        b = p.chromium.launch(headless=False, args=["--headless=new"] + stealth_args, proxy=proxy)
+        log.append("browser: new headless")
+    except Exception as e:
+        b = p.chromium.launch(args=stealth_args, proxy=proxy)
+        log.append(f"browser: classic headless ({type(e).__name__})")
+    try:
+        ctx = b.new_context(user_agent=UA, locale="et-EE", timezone_id="Europe/Tallinn",
+                            viewport={"width": 1280, "height": 900})
+        ctx.add_init_script("""
+            Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
+            Object.defineProperty(navigator, 'languages', {get: () => ['et-EE', 'et', 'en']});
+            window.chrome = window.chrome || {runtime: {}};
+        """)
         ctx.route(re.compile(r".*\.(png|jpe?g|gif|webp|avif|ico|mp4|webm|woff2?|ttf)(\?.*)?$", re.I),
                   lambda r: r.abort())
         page = ctx.new_page()
