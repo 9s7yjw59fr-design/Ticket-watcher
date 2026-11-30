@@ -435,8 +435,31 @@ def run(p, log):
                 else:
                     settle(page, 3)
             if not first_visible(page, PW_SEL):
-                snapshot(page, log, "no login form")
-                return "Cloudflare passed, but the login form did not open this time"
+                # The login form is always in the page, just hidden: fill and send it directly.
+                try:
+                    page.evaluate("""() => { const b = document.querySelector('input[name=agree_to_all]'); if (b) b.click(); }""")
+                    settle(page, 3)
+                except Exception:
+                    pass
+                ok = page.evaluate("""([u, p]) => {
+                    const e = document.querySelector('#minu_piletimaailm_login #email, form[action*="badgers"] [name=email]');
+                    const pw = document.querySelector('#minu_piletimaailm_login #password, form[action*="badgers"] [name=password]');
+                    if (!e || !pw) return false;
+                    e.value = u; pw.value = p; e.form.submit(); return true; }""", [user, pw])
+                log.append(f"direct login form submit: {ok}")
+                if not ok:
+                    snapshot(page, log, "no login form")
+                    return "Cloudflare passed, but the login form did not open this time"
+                settle(page, 4)
+                menu = page.evaluate("""() => { const m = document.querySelector('.minu_piletimaailm_items');
+                    return m ? m.innerText.replace(/\\s+/g, ' ').trim().slice(0, 200) : '' }""")
+                log.append("account menu: " + re.sub(r"\S+@\S+", "[email]", menu))
+                if not re.search(r"logi välja", menu, re.I):
+                    return "Cloudflare passed, direct login sent but not confirmed"
+                try:
+                    return "Cloudflare passed and login OK (direct). " + scout(ctx, page, log)
+                except Exception as e:
+                    return f"Cloudflare passed and login OK, scouting failed: {type(e).__name__}: {str(e)[:100]}"
         snapshot(page, log, "login form")
         pwb = first_visible(page, PW_SEL)
         email = None
