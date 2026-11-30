@@ -222,6 +222,12 @@ def scout(ctx, page, log):
             except TypeError:
                 ctx.unroute_all()
             ctx.route(re.compile(r".*\.(mp4|webm|woff2?|ttf)(\?.*)?$", re.I), lambda r: r.abort())
+            net, cons = [], []
+            page.on("console", lambda m: cons.append(f"{m.type}: {m.text[:150]}") if m.type in ("error", "warning") else None)
+            page.on("requestfailed", lambda r: net.append(f"FAILED {r.resource_type} {r.url.split('?')[0][:120]} ({r.failure})"))
+            page.on("response", lambda r: net.append(f"{r.status} {r.request.resource_type} {r.url.split('?')[0][:120]}")
+                    if r.request.resource_type in ("xhr", "fetch", "script", "websocket") or r.status >= 400 else None)
+            page.on("websocket", lambda w: net.append(f"WS {w.url.split('?')[0][:120]}"))
             page.goto(url, wait_until="load", timeout=60000)
             settle(page, 8)
             try:
@@ -231,6 +237,8 @@ def scout(ctx, page, log):
                 log.append("seat plan filled in")
             except Exception:
                 log.append("seat plan still empty after 20 s")
+            log.append("network on seat page:\n  " + "\n  ".join(net[:60]))
+            log.append("console errors:\n  " + "\n  ".join(cons[:20]))
             accept_cookies(page)
             buy = (name, page)
             break
