@@ -124,7 +124,7 @@ def visible(page, selector):
 # ---------- basket discovery (Linnateater -> Piletilevi) ----------
 WATCH_WORDS = ["agamemnon", "krum", "uskuja", "christians"]
 EXACT_WORDS = ["öö"]
-BUY_WORDS = ["Osta pilet", "Osta piletid", "Vali kohad", "Parimad kohad", "Vali parimad kohad",
+BUY_WORDS = ["Osta pilet", "Osta piletid", "Osta", "Vali piletid", "Vali kohad", "Parimad kohad", "Vali parimad kohad",
              "Best available", "Buy tickets", "Jätka", "Edasi", "Continue"]
 BASKET_WORDS = ["Lisa ostukorvi", "Lisa korvi", "Ostukorvi", "Add to cart", "Add to basket"]
 
@@ -133,7 +133,7 @@ def page_facts(pg, log, label):
     """Inputs, buttons and iframes on the page, skipping header/nav (no personal data)."""
     try:
         log.append(f"\n## {label}\nurl: {pg.url.split('?')[0]}\ntitle: {safe(pg.title())}")
-        for f in pg.frames[1:8]:
+        for f in pg.frames[1:14]:
             log.append(f"iframe: {f.url.split('?')[0][:100]}")
         for el in pg.locator("main input:visible, form input:visible, select:visible").all()[:15]:
             log.append(f"input type={el.get_attribute('type')} name={el.get_attribute('name')} "
@@ -204,7 +204,7 @@ def pick_piletilevi(ctx, log):
     time.sleep(6)
     click_text(pg, COOKIE_WORDS)
     links = pg.locator("main a[href]:visible, a[href]:visible")
-    seen = []
+    seen, single = [], None
     for i in range(min(links.count(), 200)):
         el = links.nth(i)
         try:
@@ -222,10 +222,12 @@ def pick_piletilevi(ctx, log):
         seen.append(f"{t} -> {full.split('?')[0][:90]}")
         if len(seen) == 1:
             first = (t.lower() or "piletilevi event", full)
-        if len(seen) >= 8:
+        if "/piletid/" in full and not single:
+            single = (t.lower() or "piletilevi event", full)
+        if len(seen) >= 30 and single:
             break
-    log.append("\n## piletilevi front page links\n" + "\n".join(seen))
-    return first if seen else None
+    log.append("\n## piletilevi front page links\n" + "\n".join(seen[:10]))
+    return single or (first if seen else None)
 
 
 def set_two(buy, log):
@@ -269,8 +271,24 @@ def basket_discovery(ctx, log):
     time.sleep(6)
     click_text(buy, COOKIE_WORDS)
     page_facts(buy, log, "buy page")
-    for step in range(3):
+    if "/series/" in buy.url:
+        try:
+            d = buy.get_by_text(re.compile(r"\d{2}\.\d{2}\.\d{4}\s*•")).locator("visible=true").first
+            d.click(timeout=5000)
+            log.append("series page: opened first date")
+            time.sleep(6)
+            page_facts(buy, log, "after choosing date")
+        except Exception as e:
+            log.append(f"series page: could not open a date ({type(e).__name__})")
+    for step in range(4):
         hit = click_text(buy, BUY_WORDS)
+        if not hit:
+            for fr in buy.frames[1:]:
+                if "piletilevi" in fr.url or "pilet" in fr.url:
+                    hit = click_text(fr, BUY_WORDS)
+                    if hit:
+                        hit = f"{hit} (in frame {fr.url.split('?')[0][:60]})"
+                        break
         log.append(f"step {step + 1} clicked: {hit}")
         if not hit:
             break
@@ -279,6 +297,12 @@ def basket_discovery(ctx, log):
     log.append(f"ticket count: {set_two(buy, log)}")
     time.sleep(2)
     added = click_text(buy, BASKET_WORDS)
+    if not added:
+        for fr in buy.frames[1:]:
+            if "pilet" in fr.url:
+                added = click_text(fr, BASKET_WORDS)
+                if added:
+                    break
     log.append(f"basket button clicked: {added}")
     time.sleep(5)
     page_facts(buy, log, "after basket click")
