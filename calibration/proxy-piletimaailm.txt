@@ -1,58 +1,7 @@
 # piletimaailm proxy test
 browser: new headless
-proxy exit country: EE
-proxy password has sticky session: True
+ip check failed: Error
 
-## home
-url: https://www.piletimaailm.com/
-title: Piletimaailm
-input type=text name=performance[full_name_et] placeholder=Otsi üritust
-input type=submit name=commit placeholder=
-input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
-input type=submit name=commit placeholder=
-input type=checkbox name=permit_necessary placeholder=
-input type=checkbox name=permit_statistics placeholder=
-input type=checkbox name=permit_marketing placeholder=
-input type=submit name=agree_to_all placeholder=
-input type=submit name=save_only_selected placeholder=
-clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-cloudflare: passed
-cookie banner: agree_to_all
-login opener try 1: Logi sisse
-
-## login form
-url: https://www.piletimaailm.com/#
-title: Piletimaailm
-input type=text name=performance[full_name_et] placeholder=Otsi üritust
-input type=submit name=commit placeholder=
-input type=text name=email placeholder=
-input type=password name=password placeholder=
-input type=submit name=commit placeholder=
-input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
-input type=submit name=commit placeholder=
-clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-login form html: <div class="minu_piletimaailm_items"> <div id="minu_piletimaailm_login" style=""> <form action="/badgers" method="post"> <div id="minu_piletimaailm_login_wrapper"> <label class="menu">E-mail</label> <input class="menu" id="email" name="email" type="text" value=""> <label class="menu">Parool</label> <input class="menu" id="password" name="password" type="password" value=""> <input class="btn btn-black pull-right button" name="commit" type="submit" value=""> </div> </form> <div class="clear"></div> </div> <a href="#" id="minu_piletimaailm_login_link" style="display: none;"><i class="icon-fixed-width icon-signin icon-large"></i> Logi sisse</a> <a href="/password_reminders/new" class=""><i class="icon-fixed-width icon-ambulance icon-large"></i> Taasta parool</a> <a href="/registrations/new" class=""><i class="icon-fixed-width icon-align-justify icon-large"></i> Registreeru kliendiks</a> </div>
-cookie banner: None
-login submitted via: form button
-
-## after submit
-logout text found: True
-password field still visible: False
-error text found: False
-url after submit: https://www.piletimaailm.com/
-messages on page: 
-account menu text: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
-account menu after reload: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinkekaardid Minu andmed Logi välja
-
-## login check after reload
-account/logout text: True
-'Logi sisse' still shown: False
-show page ukskord-liibanonis: Error
-show page lehman-brothers: Error
-show page hamlet: Error
-show page prima-facie: Error
-show page rahamaa: Error
-
-piletimaailm links found: 0
-
-RESULT: Cloudflare passed and login OK. no Piletimaailm links found on Draamateater pages
+RESULT: crash: Error: Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://www.piletimaailm.com/
+Call log:
+navigating to "https://www.pilet
