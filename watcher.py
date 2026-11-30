@@ -3,9 +3,11 @@
   python watcher.py            normal run (scheduled every 5 min)
   python watcher.py calibrate  saves page snapshots into the repo (calibration/)
   python watcher.py test       sends a test alert
+  python watcher.py seats      one-off Draamateater free-seat check through the proxy
 
 Linnateater: when a watched date opens, 2 tickets are put in the Piletilevi basket (basket.py)
-and the alert says so. Draamateater stays alert-only (Piletimaailm blocks the bot).
+and the alert says so. Draamateater is alert-only: before alerting, the real free seats per area
+are read on Piletimaailm through the proxy (pm_check.py); alerts only when 2+ seats are free.
 Turn the basket off with settings: auto_basket: false in config.yaml.
 """
 import base64, html, json, os, random, re, sys, time
@@ -191,6 +193,52 @@ def add_to_basket_safe(url, n):
         return False, f"{type(e).__name__}"
 
 
+# ---------- Draamateater: confirm real free seats on Piletimaailm (through the proxy) ----------
+
+def draama_confirm(watch, state, key, s, label, day, preferred, t, was):
+    """Returns True when this date is fully handled here (alerted with seat counts, or held back
+    because fewer than 2 seats are really free). Returns False to fall back to the plain alert."""
+    if not SET.get("confirm_draamateater", True) or "piletimaailm" not in s["link"]:
+        return False
+    pm = state.setdefault("pm", {})
+    info = pm.get(key, {})
+    if was == "thin" and info.get("at") and \
+            (t - parse(info["at"])).total_seconds() < SET.get("thin_recheck_min", 120) * 60:
+        state["sessions"][key] = "thin"
+        return True
+    budget = state.setdefault("pm_budget", {})
+    today = t.strftime("%Y-%m-%d")
+    if budget.get("day") != today:
+        budget.update(day=today, n=0)
+    if budget["n"] >= SET.get("max_seat_checks_per_day", 20):
+        if was == "thin":
+            state["sessions"][key] = "thin"
+            return True
+        return False
+    budget["n"] += 1
+    try:
+        from pm_check import free_seats
+        areas = free_seats(s["link"])
+    except Exception as e:
+        print(f"seat check error: {e}")
+        areas = None
+    if not areas:
+        return False                      # could not confirm: send the normal alert, don't miss it
+    n = SET.get("tickets", 2)
+    best = max(areas, key=lambda a: a["free"])
+    pm[key] = {"at": t.isoformat(), "areas": areas}
+    if best["free"] < n:
+        state["sessions"][key] = "thin"
+        print(f"{watch['name']} {label}: only {best['free']} free in one area, no alert")
+        return True
+    star = "Thu-Sat" if day in preferred else "other day"
+    where = ", ".join(f"{a['area']} {a['free']} free" for a in sorted(areas, key=lambda a: -a["free"]))
+    text = (f"{label} ({star}): {where}. Tap the link, then tap {best['area']} and choose {n} seats.")
+    notify(f"Tickets: {watch['name']}", text, s["link"],
+           urgent=day in preferred or SET.get("alert_all_days", True))
+    return True
+
+
 # ---------- checking ----------
 
 def check(watch, state, t):
@@ -212,6 +260,9 @@ def check(watch, state, t):
         label = f"{day} {s['when']:%d.%m %H:%M}"
         if was is None:
             new_dates.append(label)
+        if watch["theatre"] == "draamateater" and s["available"] and was != "available":
+            if draama_confirm(watch, state, key, s, label, day, preferred, t, was):
+                continue
         if s["available"] and was != "available":
             star = "Thu-Sat" if day in preferred else "other day"
             n = SET.get("tickets", 2)
@@ -369,6 +420,26 @@ def check_news(state, report=None):
 def main():
     if MODE == "test":
         notify("Ticket watcher test", "Alerts are working.")
+        return
+
+    if MODE == "seats":
+        # One-off check that the Piletimaailm seat count works for every Draamateater show
+        from pm_check import free_seats
+        lines, t = [], now()
+        for w in [w for w in CFG["watches"] if w["theatre"] == "draamateater"]:
+            try:
+                ses = [x for x in sessions_for(w) if x["when"] > t and x["available"] and "piletimaailm" in x["link"]]
+            except Exception as e:
+                lines.append(f"{w['name']}: page not read ({type(e).__name__})")
+                continue
+            if not ses:
+                lines.append(f"{w['name']}: nothing on sale")
+                continue
+            x = ses[0]
+            areas = free_seats(x["link"])
+            where = ", ".join(f"{a['area']} {a['free']}" for a in areas) if areas else "could not read"
+            lines.append(f"{w['name']} {DAY_NAMES[x['when'].weekday()]} {x['when']:%d.%m}: {where}")
+        notify("Draamateater seat check", "\n".join(lines), None, urgent=False)
         return
 
     if MODE == "calibrate":
