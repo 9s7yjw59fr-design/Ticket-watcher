@@ -60,19 +60,36 @@ title: Ükskord Liibanonis, Once Upon a Time in Lebanon | Piletimaailm
 input type=text name=performance[full_name_en] placeholder=Search for events
 input type=submit name=commit placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-buy click: Buy
+date buy links: 0 
 
-## after buy click
-url: https://www.piletimaailm.com/content_documents/875
-title: Buying Instructions | Piletimaailm
+## performance page (lehman-brothers)
+url: https://www.piletimaailm.com/performances/97714-lehman-brothers
+title: Lehman Brothers | Piletimaailm
 input type=text name=performance[full_name_en] placeholder=Search for events
 input type=submit name=commit placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+date buy links: 0 
+
+## performance page (hamlet)
+url: https://www.piletimaailm.com/performances/147876-hamlet
+title: Hamlet | Piletimaailm
+input type=text name=performance[full_name_et] placeholder=Otsi üritust
+input type=submit name=commit placeholder=
+input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+date buy links: 1 https://www.piletimaailm.com/performances/153690/buy
+
+## date buy page
+url: https://www.piletimaailm.com/performances/153690/buy
+title: Piletimaailm
+input type=submit name=None placeholder=
+clickables: [email]
 
 ## seat map
-url: https://www.piletimaailm.com/content_documents/875
-shapes: {'svg': 0, 'circle': 0, 'rect': 0, 'canvas': 0, 'seatClass': 0, 'dataSeat': 0, 'classes': []}
-seat samples: 
+url: https://www.piletimaailm.com/performances/153690/buy
+shapes: {'svg': 0, 'circle': 0, 'rect': 0, 'canvas': 0, 'seatClass': 5, 'dataSeat': 0, 'classes': [['col-md-6', 2], ['row', 1], ['col-md-12', 1], ['seat-plan', 1]]}
+seat samples: class=row seatselect-row || class=col-md-6 seatselect-text box || class=col-md-6 seatselect-timer || class=col-md-12 seatselect-prices box || id=seat_selector_holder class=seat-plan
 basket button visible: False
 
-RESULT: Cloudflare passed and login OK. opened tickets for 'ukskord-liibanonis', seat map recorded, basket button seen: False
+RESULT: Cloudflare passed and login OK. opened tickets for 'hamlet', seat map recorded, basket button seen: False
