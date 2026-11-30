@@ -155,51 +155,115 @@ def page_facts(pg, log, label):
         log.append(f"facts error: {type(e).__name__}")
 
 
-def basket_discovery(ctx, log):
-    """Open one Linnateater show with tickets and record the Piletilevi purchase steps.
-    Puts nothing in the basket yet; it only clicks the first neutral step buttons."""
+def pick_linnateater(ctx, log):
+    """Find one Linnateater session with a real ticket link. Waits for the schedule to load."""
     pg = ctx.new_page()
     pg.goto("https://linnateater.ee/en/schedule/", wait_until="domcontentloaded", timeout=45000)
     time.sleep(3)
     click_text(pg, COOKIE_WORDS)
+    try:
+        pg.wait_for_function(
+            "() => [...document.querySelectorAll('a.schedule__session-button')]"
+            ".some(a => a.href && !a.getAttribute('href').startsWith('#'))", timeout=25000)
+    except Exception:
+        pass
     sessions = pg.locator(".schedule__session-content")
-    pick, fallback = None, None
-    for i in range(min(sessions.count(), 200)):
+    n = sessions.count()
+    log.append(f"\n## linnateater schedule\ntitle: {safe(pg.title())}\nsessions on page: {n}")
+    pick, fallback, real = None, None, 0
+    for i in range(min(n, 300)):
         s = sessions.nth(i)
         btn = s.locator("a.schedule__session-button")
-        if btn.count() == 0 or "is-disabled" in (btn.first.get_attribute("class") or ""):
+        if btn.count() == 0:
             continue
-        title = safe(s.locator("[class*=session-title]").first.inner_text(timeout=1000)).lower()
+        href = btn.first.get_attribute("href") or ""
+        if href.startswith("#") or "is-disabled" in (btn.first.get_attribute("class") or ""):
+            continue
+        real += 1
+        try:
+            title = safe(s.locator("[class*=session-title]").first.inner_text(timeout=1000)).lower()
+        except Exception:
+            title = "?"
         if any(w in title for w in WATCH_WORDS) or title in EXACT_WORDS:
-            pick = (s, btn.first, title)
-            break
-        fallback = fallback or (s, btn.first, title)
-    pick = pick or fallback
-    if not pick:
-        log.append("\nbasket: no Linnateater show with tickets found")
-        return "no show with tickets found"
-    s, btn, title = pick
-    log.append(f"\nbasket: chosen show '{title}' (watchlist: {pick is not fallback})")
+            pick = pick or (title, href)
+        fallback = fallback or (title, href)
+    log.append(f"sessions with a ticket link: {real}")
+    return pick or fallback
+
+
+def pick_piletilevi(ctx, log):
+    """Fallback: any Linnateater event straight from Piletilevi search."""
+    pg = ctx.new_page()
+    pg.goto("https://www.piletilevi.ee/otsing?q=Linnateater", wait_until="domcontentloaded", timeout=45000)
+    time.sleep(6)
+    click_text(pg, COOKIE_WORDS)
+    links = pg.locator("a[href*='/piletid/']:visible")
+    log.append(f"\n## piletilevi search\nurl: {pg.url.split('?')[0]}\nevent links: {links.count()}")
+    for i in range(min(links.count(), 40)):
+        href = links.nth(i).get_attribute("href") or ""
+        t = safe(links.nth(i).inner_text(timeout=800))[:80]
+        if href:
+            return (t.lower() or "piletilevi event", href if href.startswith("http") else "https://www.piletilevi.ee" + href)
+    return None
+
+
+def set_two(buy, log):
+    """Try to set the ticket count to 2 (select box, number box or a plus button)."""
     try:
-        with ctx.expect_page(timeout=10000) as newp:
-            btn.click()
-        buy = newp.value
+        sel = buy.locator("select:visible")
+        if sel.count():
+            sel.first.select_option("2")
+            return "select=2"
     except Exception:
-        buy = pg
-    buy.wait_for_load_state("domcontentloaded")
+        pass
+    try:
+        num = buy.locator("input[type=number]:visible")
+        if num.count():
+            num.first.fill("2")
+            return "number=2"
+    except Exception:
+        pass
+    try:
+        plus = buy.locator("button:visible").filter(has_text=re.compile(r"^\s*\+\s*$"))
+        if plus.count():
+            plus.first.click()
+            time.sleep(1)
+            plus.first.click()
+            return "plus x2"
+    except Exception:
+        pass
+    return "no count control found"
+
+
+def basket_discovery(ctx, log):
+    """Pick one Linnateater show with tickets and try to put 2 tickets in the basket."""
+    chosen = pick_linnateater(ctx, log) or pick_piletilevi(ctx, log)
+    if not chosen:
+        log.append("\nbasket: no Linnateater show with tickets found (schedule and Piletilevi search)")
+        return "no show with tickets found"
+    title, href = chosen
+    log.append(f"\nbasket: chosen show '{title}'")
+    buy = ctx.new_page()
+    buy.goto(href, wait_until="domcontentloaded", timeout=45000)
     time.sleep(6)
     click_text(buy, COOKIE_WORDS)
     page_facts(buy, log, "buy page")
-    for step in range(2):
+    for step in range(3):
         hit = click_text(buy, BUY_WORDS)
         log.append(f"step {step + 1} clicked: {hit}")
         if not hit:
             break
         time.sleep(5)
         page_facts(buy, log, f"after step {step + 1}")
-    has_basket = any(buy.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS)
-    log.append(f"basket button visible: {has_basket}")
-    return f"reached ticket page for '{title}', basket button seen: {has_basket}"
+    log.append(f"ticket count: {set_two(buy, log)}")
+    time.sleep(2)
+    added = click_text(buy, BASKET_WORDS)
+    log.append(f"basket button clicked: {added}")
+    time.sleep(5)
+    page_facts(buy, log, "after basket click")
+    if not added:
+        return f"reached '{title}' but no basket button found"
+    return f"tried to add 2 tickets for '{title}' - please check your Piletilevi basket"
 
 
 def login(p, site, home, user, pw, log):
