@@ -1,6 +1,7 @@
 # piletimaailm proxy test
 browser: new headless
 proxy exit country: EE
+proxy password has sticky session: True
 
 ## home
 url: https://www.piletimaailm.com/
@@ -86,19 +87,24 @@ inline seat scripts:
    //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"event_name":"Hamlet","event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view"}); //]]> 
    //<![CDATA[ var performance_id = 153690; var web_max_ticket_count = 8; connectSeatpush("https://queue.piletimaailm.com/sp/p", 153690); //]]> 
 webdriver flag seen by page: None
+connectSeatpush source:
+  function connectSeatpush(url, performanceId) {   seatpushSource = new EventSource(url + "/" + performanceId);   seatpushSource.onmessage = function(e) {     var seats = JSON.parse(e.data);     updateElements(seats);   };   seatpushSource.onopen = function() { juggernaut_online = true; };   seatpushSource.onerror = function() { juggernaut_online = false; }; }
+same exit IP as at start: True
 network on seat page:
   200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
-  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
-  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
-  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
-  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
   200 script https://www.piletimaailm.com/javascripts/shop.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
+  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
+  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
   200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
+  REQ eventsource https://queue.piletimaailm.com/sp/p/153690
   200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
   200 script https://www.googletagmanager.com/gtm.js
   200 script https://www.googletagmanager.com/gtag/js
   200 script https://www.googletagmanager.com/gtag/js
   200 script https://www.googletagmanager.com/gtag/js
+  RESP 200 eventsource https://queue.piletimaailm.com/sp/p/153690
   200 script https://connect.facebook.net/en_US/fbevents.js
   200 script https://connect.facebook.net/signals/config/2333989044081014
   204 xhr https://www.piletimaailm.com/cdn-cgi/rum
