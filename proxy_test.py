@@ -71,7 +71,8 @@ def first_visible(page, sel):
     for i in range(min(loc.count(), 10)):
         el = loc.nth(i)
         try:
-            if el.is_visible() and not el.evaluate("e => !!e.closest('footer')"):
+            if el.is_visible() and not el.evaluate(
+                    "e => !!e.closest('footer') || /newsletter|performance/i.test(e.name || '')"):
                 return el
         except Exception:
             pass
@@ -233,9 +234,34 @@ def run(p, log):
         if not (user and pw):
             return "Cloudflare passed, but PILETIMAAILM_USER / PILETIMAAILM_PASS secrets are missing"
         if not first_visible(page, PW_SEL):
-            hit = click_text(page, LOGIN_WORDS)
-            log.append(f"login opener: {hit}")
-            settle(page)
+            hit = None
+            for attempt in range(3):
+                try:
+                    page.evaluate("window.scrollTo(0, 0)")
+                except Exception:
+                    pass
+                hit = click_text(page, LOGIN_WORDS)
+                if not hit:
+                    for sel in ("a[href*='login' i]", "a[href*='sign_in' i]", "a[href*='session' i]",
+                                "[data-target*='login' i]", "[class*=login i] a", "a:has-text('Logi')"):
+                        el = first_visible(page, sel)
+                        if el:
+                            try:
+                                el.click(timeout=3000)
+                                hit = sel
+                                break
+                            except Exception:
+                                pass
+                log.append(f"login opener try {attempt + 1}: {hit}")
+                if hit:
+                    settle(page)
+                    if first_visible(page, PW_SEL):
+                        break
+                else:
+                    settle(page, 3)
+            if not first_visible(page, PW_SEL):
+                snapshot(page, log, "no login form")
+                return "Cloudflare passed, but the login form did not open this time"
         snapshot(page, log, "login form")
         pwb = first_visible(page, PW_SEL)
         email = None
@@ -251,15 +277,26 @@ def run(p, log):
         email = email or first_visible(page, EMAIL_SEL)
         if not email:
             return "Cloudflare passed, but no login email field found"
-        email.fill(user)
+        email.fill(user, timeout=10000)
         if not pwb:
-            email.press("Enter")
+            email.press("Enter", timeout=5000)
             time.sleep(3)
             pwb = first_visible(page, PW_SEL)
         if not pwb:
             return "Cloudflare passed, but no password field found"
         pwb.fill(pw)
-        pwb.press("Enter")
+        submitted = None
+        try:
+            pwb.press("Enter", timeout=5000)
+            submitted = "enter"
+        except Exception:
+            try:
+                btn = pwb.locator("xpath=ancestor::form[1]").locator("input[type=submit], button[type=submit], button").first
+                btn.click(timeout=5000)
+                submitted = "button"
+            except Exception:
+                pass
+        log.append(f"login submitted via: {submitted}")
         time.sleep(3)
         settle(page, 4)
         for attempt in range(3):
