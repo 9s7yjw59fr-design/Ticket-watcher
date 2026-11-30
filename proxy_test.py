@@ -1,0 +1,190 @@
+"""Piletimaailm through the IPRoyal proxy: does Cloudflare let us in, and does the login work?
+
+Reports to Telegram and commits a short log (no passwords, no emails) to
+calibration/proxy-piletimaailm.txt. Images, video and fonts are blocked to save proxy data.
+"""
+import base64, os, re, time
+import requests
+from playwright.sync_api import sync_playwright
+
+HOME = "https://www.piletimaailm.com/"
+COOKIE_WORDS = ["Nõustun", "Nõustu", "Luba kõik", "Luban kõik küpsised", "Aktsepteeri", "Accept all", "Accept", "Allow all", "OK"]
+LOGIN_WORDS = ["Logi sisse", "Sisene", "Sisselogimine", "Minu konto", "Log in", "Login", "Sign in", "My account"]
+LOGGED_IN_WORDS = ["Logi välja", "Välju", "Log out", "Logout", "Sign out"]
+BLOCK_WORDS = ["Attention Required", "Just a moment", "Sorry, you have been blocked", "Verify you are human"]
+EMAIL_SEL = "input[type=email], input[name*=mail i], input[autocomplete=username], input[name*=user i], input[name*=login i]"
+PW_SEL = "input[type=password], input[name*=pass i], input[placeholder*=Parool i], input[placeholder*=Password i]"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36")
+
+
+def tg(text):
+    tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    print("[TG]", text)
+    if tok and chat:
+        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                      json={"chat_id": chat, "text": text}, timeout=15)
+
+
+def commit(path, text):
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return
+    url = f"https://api.github.com/repos/{repo}/contents/{path}"
+    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    old = requests.get(url, headers=h, timeout=20)
+    body = {"message": f"proxy test: {path}", "content": base64.b64encode(text.encode()).decode()}
+    if old.status_code == 200:
+        body["sha"] = old.json()["sha"]
+    print("commit", path, requests.put(url, headers=h, json=body, timeout=60).status_code)
+
+
+def safe(s):
+    s = re.sub(r"\S+@\S+", "[email]", s or "")
+    return re.sub(r"\s+", " ", s).strip()[:80]
+
+
+def click_text(scope, words, timeout=2500):
+    for w in words:
+        loc = scope.get_by_role("button", name=re.compile(re.escape(w), re.I))
+        if loc.count() == 0:
+            loc = scope.get_by_role("link", name=re.compile(re.escape(w), re.I))
+        if loc.count() == 0:
+            loc = scope.get_by_text(re.compile(rf"^\s*{re.escape(w)}\s*$", re.I))
+        for i in range(min(loc.count(), 3)):
+            el = loc.nth(i)
+            try:
+                if el.is_visible():
+                    el.click(timeout=timeout)
+                    return w
+            except Exception:
+                pass
+    return None
+
+
+def first_visible(page, sel):
+    loc = page.locator(sel)
+    for i in range(min(loc.count(), 10)):
+        el = loc.nth(i)
+        try:
+            if el.is_visible() and not el.evaluate("e => !!e.closest('footer')"):
+                return el
+        except Exception:
+            pass
+    return None
+
+
+def snapshot(page, log, label):
+    try:
+        log.append(f"\n## {label}\nurl: {page.url.split('?')[0]}\ntitle: {safe(page.title())}")
+        for el in page.locator("input:visible").all()[:15]:
+            log.append(f"input type={el.get_attribute('type')} name={el.get_attribute('name')} "
+                       f"placeholder={safe(el.get_attribute('placeholder'))}")
+        texts = []
+        for el in page.locator("button:visible, a:visible, [role=button]:visible").all()[:80]:
+            try:
+                t = safe(el.inner_text(timeout=500)) or safe(el.get_attribute("aria-label"))
+                if t and t not in texts:
+                    texts.append(t)
+            except Exception:
+                pass
+        log.append("clickables: " + " | ".join(texts[:40]))
+    except Exception as e:
+        log.append(f"snapshot error: {type(e).__name__}")
+
+
+def blocked(page):
+    try:
+        t = page.title()
+        body = page.locator("body").inner_text(timeout=3000)[:3000]
+    except Exception:
+        return True
+    return any(w.lower() in (t + " " + body).lower() for w in BLOCK_WORDS)
+
+
+def run(p, log):
+    server, puser, ppass = (os.environ.get(k) for k in ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS"))
+    if not (server and puser and ppass):
+        return "proxy secrets missing (PROXY_SERVER, PROXY_USER, PROXY_PASS)"
+    b = p.chromium.launch(proxy={"server": server, "username": puser, "password": ppass})
+    try:
+        ctx = b.new_context(user_agent=UA, locale="et-EE", viewport={"width": 1280, "height": 900})
+        ctx.route(re.compile(r".*\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|woff2?|ttf)(\?.*)?$", re.I),
+                  lambda r: r.abort())
+        page = ctx.new_page()
+        try:
+            page.goto("https://ipinfo.io/json", timeout=30000)
+            country = re.search(r'"country":\s*"(\w+)"', page.content())
+            log.append(f"proxy exit country: {country.group(1) if country else 'unknown'}")
+        except Exception as e:
+            log.append(f"ip check failed: {type(e).__name__}")
+        page.goto(HOME, wait_until="domcontentloaded", timeout=60000)
+        for _ in range(6):
+            if not blocked(page):
+                break
+            time.sleep(5)
+        snapshot(page, log, "home")
+        if blocked(page):
+            return "still blocked by Cloudflare through the proxy"
+        log.append("cloudflare: passed")
+        click_text(page, COOKIE_WORDS)
+        time.sleep(1)
+        user, pw = os.environ.get("PILETIMAAILM_USER"), os.environ.get("PILETIMAAILM_PASS")
+        if not (user and pw):
+            return "Cloudflare passed, but PILETIMAAILM_USER / PILETIMAAILM_PASS secrets are missing"
+        if not first_visible(page, PW_SEL):
+            hit = click_text(page, LOGIN_WORDS)
+            log.append(f"login opener: {hit}")
+            time.sleep(3)
+        snapshot(page, log, "login form")
+        pwb = first_visible(page, PW_SEL)
+        email = None
+        if pwb:
+            for anc in ("xpath=ancestor::form[1]", "xpath=ancestor::div[.//input[@type='email' or contains(@name,'mail')]][1]"):
+                try:
+                    cand = pwb.locator(anc).locator(EMAIL_SEL).locator("visible=true")
+                    if cand.count():
+                        email = cand.first
+                        break
+                except Exception:
+                    pass
+        email = email or first_visible(page, EMAIL_SEL)
+        if not email:
+            return "Cloudflare passed, but no login email field found"
+        email.fill(user)
+        if not pwb:
+            email.press("Enter")
+            time.sleep(3)
+            pwb = first_visible(page, PW_SEL)
+        if not pwb:
+            return "Cloudflare passed, but no password field found"
+        pwb.fill(pw)
+        pwb.press("Enter")
+        time.sleep(6)
+        out = any(page.get_by_text(re.compile(re.escape(w), re.I)).count() for w in LOGGED_IN_WORDS)
+        still_pw = first_visible(page, PW_SEL) is not None
+        err = page.get_by_text(re.compile(r"vale parool|vale e-post|incorrect|invalid|ebaõnnestus|wrong", re.I)).count() > 0
+        log.append(f"\n## after submit\nlogout text found: {out}\npassword field still visible: {still_pw}\nerror text found: {err}")
+        if err:
+            return "Cloudflare passed, login error (check PILETIMAAILM_USER / PILETIMAAILM_PASS)"
+        if out or not still_pw:
+            return "Cloudflare passed and login OK"
+        return "Cloudflare passed, login result unclear"
+    finally:
+        b.close()
+
+
+def main():
+    log = ["# piletimaailm proxy test"]
+    with sync_playwright() as p:
+        try:
+            res = run(p, log)
+        except Exception as e:
+            res = f"crash: {type(e).__name__}: {str(e)[:120]}"
+    log.append(f"\nRESULT: {res}")
+    commit("calibration/proxy-piletimaailm.txt", "\n".join(log))
+    tg(f"Piletimaailm proxy test\n{res}")
+
+
+if __name__ == "__main__":
+    main()
