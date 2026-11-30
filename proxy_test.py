@@ -391,6 +391,12 @@ def run(p, log):
     server, puser, ppass = (os.environ.get(k) for k in ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS"))
     if not (server and puser and ppass):
         return "proxy secrets missing (PROXY_SERVER, PROXY_USER, PROXY_PASS)"
+    # Fresh sticky session every attempt: a new home IP that then stays the same for the whole run.
+    import random, string
+    sid = "".join(random.choice(string.ascii_lowercase + string.digits) for _ in range(8))
+    if "_session-" in ppass:
+        ppass = re.sub(r"_session-[^_]+", f"_session-{sid}", ppass)
+    log.append(f"proxy session: new ({'sticky' if '_session-' in ppass else 'rotating'})")
     proxy = {"server": server, "username": puser, "password": ppass}
     stealth_args = ["--disable-blink-features=AutomationControlled"]
     try:
@@ -598,10 +604,14 @@ def run(p, log):
 def main():
     log = ["# piletimaailm proxy test"]
     with sync_playwright() as p:
-        try:
-            res = run(p, log)
-        except Exception as e:
-            res = f"crash: {type(e).__name__}: {str(e)[:120]}"
+        for attempt in range(3):
+            try:
+                res = run(p, log)
+            except Exception as e:
+                res = f"crash: {type(e).__name__}: {str(e)[:120]}"
+            if not re.search(r"TUNNEL|PROXY|ERR_CONNECTION|ERR_TIMED_OUT|ERR_EMPTY_RESPONSE", res):
+                break
+            log.append(f"\nattempt {attempt + 1} hit a proxy connection error, retrying with a new IP")
     log.append(f"\nRESULT: {res}")
     commit("calibration/proxy-piletimaailm.txt", "\n".join(log))
     tg(f"Piletimaailm proxy test\n{res}")
