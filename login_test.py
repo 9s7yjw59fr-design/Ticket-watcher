@@ -160,7 +160,22 @@ def login(p, site, home, user, pw, log):
             time.sleep(2)
             snapshot(page, log, "after step button")
 
-        email = login_email(page)
+        email = None
+        if visible(page, pw_sel):
+            # Use the email box in the same form as the password box, not the newsletter one.
+            pwb = page.locator(pw_sel).locator("visible=true").first
+            for anc in ("xpath=ancestor::form[1]", "xpath=ancestor::div[.//input[@type='email' or contains(@name,'mail')]][1]"):
+                try:
+                    scope = pwb.locator(anc)
+                    if scope.count():
+                        cand = scope.locator(EMAIL_SEL).locator("visible=true")
+                        if cand.count():
+                            email = cand.first
+                            log.append(f"email box taken from the login form ({anc.split('::')[1][:4]})")
+                            break
+                except Exception:
+                    pass
+        email = email or login_email(page)
         if not email:
             return "no login email field found (newsletter box ignored)"
         email.fill(user)
@@ -182,7 +197,7 @@ def login(p, site, home, user, pw, log):
         # After login: record only yes/no facts, never page content.
         still_pw = visible(page, pw_sel)
         out = any(page.get_by_text(re.compile(re.escape(w), re.I)).count() for w in LOGGED_IN_WORDS)
-        err = page.get_by_text(re.compile(r"vale|incorrect|invalid|ebaõnnestus|wrong|vigane", re.I)).count() > 0
+        err = page.get_by_text(re.compile(r"\bvale\b|vale parool|vale e-post|incorrect|invalid|ebaõnnestus|wrong|vigane", re.I)).count() > 0
         log.append(f"\n## after submit\nurl: {page.url.split('?')[0]}\npassword field still visible: {still_pw}\n"
                    f"logout text found: {out}\nerror text found: {err}")
         if err:
@@ -205,7 +220,10 @@ def main():
             if not (user and pw):
                 res = f"secret {uk} or {pk} missing"
             else:
-                res = login(p, site, home, user, pw, log)
+                try:
+                    res = login(p, site, home, user, pw, log)
+                except Exception as e:
+                    res = f"crash: {type(e).__name__}: {str(e)[:120]}"
             log.append(f"\nRESULT: {res}")
             commit(f"calibration/login-{site}.txt", "\n".join(log))
             print("\n".join(log))
