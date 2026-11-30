@@ -368,7 +368,15 @@ def basket_discovery(ctx, log):
         seatmap_steps(buy, log)
     log.append(f"ticket count: {set_two(buy, log)}")
     time.sleep(2)
-    added = click_text(buy, BASKET_WORDS)
+    added = None
+    summa = buy.locator("button:visible, [role=button]:visible").filter(has_text=re.compile(r"Summa", re.I))
+    if summa.count():
+        try:
+            summa.first.click(timeout=5000)
+            added = "Summa button"
+        except Exception as e:
+            log.append(f"Summa click failed: {type(e).__name__}")
+    added = added or click_text(buy, BASKET_WORDS)
     if not added:
         for fr in buy.frames[1:]:
             if "pilet" in fr.url:
@@ -376,11 +384,17 @@ def basket_discovery(ctx, log):
                 if added:
                     break
     log.append(f"basket button clicked: {added}")
-    time.sleep(5)
+    time.sleep(6)
     page_facts(buy, log, "after basket click")
+    try:
+        txt = buy.locator("body").inner_text(timeout=3000)
+        m = re.search(r"(ostukorv[^\n]{0,60}|broneering[^\n]{0,60}|\d{1,2}:\d{2}\s*min[^\n]{0,30})", txt, re.I)
+        log.append(f"basket hint on page: {safe(m.group(1)) if m else None}")
+    except Exception:
+        pass
     if not added:
         return f"reached '{title}' but no basket button found"
-    return f"tried to add 2 tickets for '{title}' - please check your Piletilevi basket"
+    return f"2 seats chosen and '{added}' pressed for '{title}' - please check your Piletilevi basket"
 
 
 def login(p, site, home, user, pw, log):
