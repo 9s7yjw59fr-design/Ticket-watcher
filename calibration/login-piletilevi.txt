@@ -10,7 +10,7 @@ input type=checkbox name=None placeholder=
 input type=checkbox name=None placeholder=
 input type=text name=searchInput placeholder=Otsi üritust, esinejat, toimumiskohta
 input type=text name=email placeholder=E-mail
-clickables: Cookiebot autor Usercentrics - avaneb uues aknas | Sulgege bänner | Nõusolek | Üksikasjad | Teave | Luban kõik küpsised | Luban ainult valitud küpsised | Luban ainult vajalikud küpsised | VAN GOGH elamusnäitus | The Lord of the Rings – The Epic Stage Adventure | E 22.11.2027 - N 25.11.2027 Alexela Kontserdimaja The Lord of the Rings – The Ep | Osta pilet | LaVita IBU World Championships Biathlon Otepää 2027 | T 09.02.2027 - P 21.02.2027 Tehvandi Spordikeskus LaVita IBU World Championships | Eesti Laul 2027 | L 30.01.2027 Unibet Arena Eesti Laul 2027 | 10 Tenors | kampaania! | R 18.12.2026 - L 19.12.2026 Erinevates kohtades 10 Tenors | kampaania! | Kukerpillide tänutuur 'Veel viimne kord' | R 12.03.2027 - N 08.04.2027 Erinevates kohtades Kukerpillide tänutuur 'Veel viim | Sulgpalli võistkondlikud Euroopa meistrivõistlused | K 06.01.2027 - P 10.01.2027 Kalevi Spordihall | Tallinn Sulgpalli võistkondlikud | Miristina | Tõeliste emotsioonide maailm | Grand Ballet Gala | Kampaania! | E 07.12.2026 Rahvusooper Estonia Grand Ballet Gala | Kampaania! | Björn This Way – Tribute to ABBA | L 26.12.2026 - K 30.12.2026 Erinevates kohtades Björn This Way – Tribute to ABBA | P 06.12.2026 • 17:00 Musamari Koorikooli koguperekontsert JÕULUD ÜLE ILMA Estoni | L 05.12.2026 - T 22.12.2026 Silvia & Pojad | Jõuluharmoonia Erinevates kohtades | R 18.12.2026 - L 19.12.2026 10 Tenors Erinevates kohtades | R 15.01.2027 - L 16.01.2027 The Ultimate Tribute to Queen - Majesty (UK) Erineva | E 22.11.2027 - N 25.11.2027 The Lord of the Rings - The Epic Stage Adventure Ale | T 01.12.2026 - N 03.12.2026 Mathei Florea ja New Grounds Erinevates kohtades | K 16.12.2026 - K 30.12.2026 Koit Toome ja Karl-Erik Taukar ''Jõulukontserdid'' E | N 03.12.2026 • 19:00 Riitused maailma katuselt - Lobsang Chonzor Kadrioru pargi  | E 07.06.2027 • 20:00 One evening with RUSSELL CROWE and band ''Indoor Garden Par | K 13.01.2027 • 19:00 K-Pop Dreamworld: The Ultimate K-Pop Show Alexela Kontserdi | E 14.12.2026 - P 27.12.2026 Dagmar Oja, Kaire Vilgats, Reigo Tamm - ''Suured Tüd | Kõik | Teatri Top
+clickables: Cookiebot autor Usercentrics - avaneb uues aknas | Sulgege bänner | Nõusolek | Osta pilet | Piletilevi kinkepilet on parim kingitus | Kinkepilet Piletilevi kinkepilet on parim kingitus | Plácido Domingo ja José Carreras | R 12.03.2027 Unibet Arena Plácido Domingo ja José Carreras | The Lord of the Rings – The Epic Stage Adventure | E 22.11.2027 - N 25.11.2027 Alexela Kontserdimaja The Lord of the Rings – The Ep | LaVita IBU World Championships Biathlon Otepää 2027 | T 09.02.2027 - P 21.02.2027 Tehvandi Spordikeskus LaVita IBU World Championships | Eesti Laul 2027 | L 30.01.2027 Unibet Arena Eesti Laul 2027 | 10 Tenors | kampaania! | R 18.12.2026 - L 19.12.2026 Erinevates kohtades 10 Tenors | kampaania! | Kukerpillide tänutuur 'Veel viimne kord' | R 12.03.2027 - N 08.04.2027 Erinevates kohtades Kukerpillide tänutuur 'Veel viim | Sulgpalli võistkondlikud Euroopa meistrivõistlused | K 06.01.2027 - P 10.01.2027 Kalevi Spordihall | Tallinn Sulgpalli võistkondlikud | Miristina | Tõeliste emotsioonide maailm | Grand Ballet Gala | Kampaania! | E 07.12.2026 Rahvusooper Estonia Grand Ballet Gala | Kampaania! | Björn This Way – Tribute to ABBA | L 26.12.2026 - K 30.12.2026 Erinevates kohtades Björn This Way – Tribute to ABBA | E 14.12.2026 - P 27.12.2026 Dagmar Oja, Kaire Vilgats, Reigo Tamm - ''Suured Tüd | N 03.12.2026 • 19:00 Riitused maailma katuselt - Lobsang Chonzor Kadrioru pargi  | R 15.01.2027 - L 16.01.2027 The Ultimate Tribute to Queen - Majesty (UK) Erineva | L 05.12.2026 - T 22.12.2026 Silvia & Pojad | Jõuluharmoonia Erinevates kohtades | K 16.12.2026 - K 30.12.2026 Koit Toome ja Karl-Erik Taukar ''Jõulukontserdid'' E | E 22.11.2027 - N 25.11.2027 The Lord of the Rings - The Epic Stage Adventure Ale | P 06.12.2026 • 17:00 Musamari Koorikooli koguperekontsert JÕULUD ÜLE ILMA Estoni | L 26.12.2026 - K 30.12.2026 Les Bohèmes - Tribute To Three Tenors Erinevates koh | R 18.12.2026 - L 19.12.2026 10 Tenors Erinevates kohtades | T 01.12.2026 - N 03.12.2026 Mathei Florea ja New Grounds Erinevates kohtades | E 07.06.2027 • 20:00 One evening with RUSSELL CROWE and band ''Indoor Garden Par | Kõik | Teatri Top | Muusika Top | Spordi Top
 
 ## header items
 href=/ class=router-link-active router-link-exact-active
@@ -25,7 +25,7 @@ input type=text name=email placeholder=E-mail
 input type=email name=email placeholder=E-post
 input type=text name=password placeholder=Parool
 input type=checkbox name=remember placeholder=
-clickables: VAN GOGH elamusnäitus | kuni P 10.01.2027 Telliskivi 60a/9 | Tallinn VAN GOGH elamusnäitus | Osta pilet | Piletilevi kinkepilet on parim kingitus | Kinkepilet Piletilevi kinkepilet on parim kingitus | Plácido Domingo ja José Carreras | R 12.03.2027 Unibet Arena Plácido Domingo ja José Carreras | The Lord of the Rings – The Epic Stage Adventure | E 22.11.2027 - N 25.11.2027 Alexela Kontserdimaja The Lord of the Rings – The Ep | LaVita IBU World Championships Biathlon Otepää 2027 | T 09.02.2027 - P 21.02.2027 Tehvandi Spordikeskus LaVita IBU World Championships | Eesti Laul 2027 | L 30.01.2027 Unibet Arena Eesti Laul 2027 | 10 Tenors | kampaania! | R 18.12.2026 - L 19.12.2026 Erinevates kohtades 10 Tenors | kampaania! | Kukerpillide tänutuur 'Veel viimne kord' | R 12.03.2027 - N 08.04.2027 Erinevates kohtades Kukerpillide tänutuur 'Veel viim | Sulgpalli võistkondlikud Euroopa meistrivõistlused | K 06.01.2027 - P 10.01.2027 Kalevi Spordihall | Tallinn Sulgpalli võistkondlikud | Miristina | Tõeliste emotsioonide maailm | Grand Ballet Gala | Kampaania! | E 07.12.2026 Rahvusooper Estonia Grand Ballet Gala | Kampaania! | Björn This Way – Tribute to ABBA | L 26.12.2026 - K 30.12.2026 Erinevates kohtades Björn This Way – Tribute to ABBA | P 06.12.2026 • 17:00 Musamari Koorikooli koguperekontsert JÕULUD ÜLE ILMA Estoni | L 05.12.2026 - T 22.12.2026 Silvia & Pojad | Jõuluharmoonia Erinevates kohtades | R 18.12.2026 - L 19.12.2026 10 Tenors Erinevates kohtades | R 15.01.2027 - L 16.01.2027 The Ultimate Tribute to Queen - Majesty (UK) Erineva | E 22.11.2027 - N 25.11.2027 The Lord of the Rings - The Epic Stage Adventure Ale | T 01.12.2026 - N 03.12.2026 Mathei Florea ja New Grounds Erinevates kohtades | K 16.12.2026 - K 30.12.2026 Koit Toome ja Karl-Erik Taukar ''Jõulukontserdid'' E | N 03.12.2026 • 19:00 Riitused maailma katuselt - Lobsang Chonzor Kadrioru pargi  | E 07.06.2027 • 20:00 One evening with RUSSELL CROWE and band ''Indoor Garden Par | K 13.01.2027 • 19:00 K-Pop Dreamworld: The Ultimate K-Pop Show Alexela Kontserdi | E 14.12.2026 - P 27.12.2026 Dagmar Oja, Kaire Vilgats, Reigo Tamm - ''Suured Tüd | Kõik | Teatri Top | Muusika Top | Spordi Top | Kogupere Top
+clickables: VAN GOGH elamusnäitus | kuni P 10.01.2027 Telliskivi 60a/9 | Tallinn VAN GOGH elamusnäitus | Osta pilet | Piletilevi kinkepilet on parim kingitus | Kinkepilet Piletilevi kinkepilet on parim kingitus | Plácido Domingo ja José Carreras | R 12.03.2027 Unibet Arena Plácido Domingo ja José Carreras | The Lord of the Rings – The Epic Stage Adventure | E 22.11.2027 - N 25.11.2027 Alexela Kontserdimaja The Lord of the Rings – The Ep | LaVita IBU World Championships Biathlon Otepää 2027 | T 09.02.2027 - P 21.02.2027 Tehvandi Spordikeskus LaVita IBU World Championships | Eesti Laul 2027 | L 30.01.2027 Unibet Arena Eesti Laul 2027 | 10 Tenors | kampaania! | R 18.12.2026 - L 19.12.2026 Erinevates kohtades 10 Tenors | kampaania! | Kukerpillide tänutuur 'Veel viimne kord' | R 12.03.2027 - N 08.04.2027 Erinevates kohtades Kukerpillide tänutuur 'Veel viim | Sulgpalli võistkondlikud Euroopa meistrivõistlused | K 06.01.2027 - P 10.01.2027 Kalevi Spordihall | Tallinn Sulgpalli võistkondlikud | Miristina | Tõeliste emotsioonide maailm | Grand Ballet Gala | Kampaania! | E 07.12.2026 Rahvusooper Estonia Grand Ballet Gala | Kampaania! | Björn This Way – Tribute to ABBA | L 26.12.2026 - K 30.12.2026 Erinevates kohtades Björn This Way – Tribute to ABBA | E 14.12.2026 - P 27.12.2026 Dagmar Oja, Kaire Vilgats, Reigo Tamm - ''Suured Tüd | N 03.12.2026 • 19:00 Riitused maailma katuselt - Lobsang Chonzor Kadrioru pargi  | R 15.01.2027 - L 16.01.2027 The Ultimate Tribute to Queen - Majesty (UK) Erineva | L 05.12.2026 - T 22.12.2026 Silvia & Pojad | Jõuluharmoonia Erinevates kohtades | K 16.12.2026 - K 30.12.2026 Koit Toome ja Karl-Erik Taukar ''Jõulukontserdid'' E | E 22.11.2027 - N 25.11.2027 The Lord of the Rings - The Epic Stage Adventure Ale | P 06.12.2026 • 17:00 Musamari Koorikooli koguperekontsert JÕULUD ÜLE ILMA Estoni | L 26.12.2026 - K 30.12.2026 Les Bohèmes - Tribute To Three Tenors Erinevates koh | R 18.12.2026 - L 19.12.2026 10 Tenors Erinevates kohtades | T 01.12.2026 - N 03.12.2026 Mathei Florea ja New Grounds Erinevates kohtades | E 07.06.2027 • 20:00 One evening with RUSSELL CROWE and band ''Indoor Garden Par | Kõik | Teatri Top | Muusika Top | Spordi Top | Kogupere Top
 email box taken from the login form (form)
 password filled
 
@@ -39,11 +39,51 @@ error text found: False
 title: Schedule - Tallinn City Theatre
 sessions on page: 193
 sessions with a ticket link: 0
+sample button: class=button schedule__session-button is-disabled href= text=VÄLJA MÜÜDUD
+sample button: class=button schedule__session-button is-disabled href= text=VÄLJA MÜÜDUD
+sample button: class=button schedule__session-button is-disabled href= text=VÄLJA MÜÜDUD
 
-## piletilevi search
-url: https://www.piletilevi.ee/otsing
-event links: 0
+## piletilevi front page links
+ -> https://www.piletilevi.ee/series/5JIV6QH5NM/van-gogh-tallinn-time-slot-kindla-sisenemisaja
+kuni P 10.01.2027 Telliskivi 60a/9 | Tallinn VAN GOGH elamus -> https://www.piletilevi.ee/series/5JIV6QH5NM/van-gogh-tallinn-time-slot-kindla-sisenemisaja
+ -> https://www.piletilevi.ee/piletid/S6266TN4O3/placido-domingo-ja-jose-carreras
+R 12.03.2027 Unibet Arena Plácido Domingo ja José Carreras -> https://www.piletilevi.ee/piletid/S6266TN4O3/placido-domingo-ja-jose-carreras
+ -> https://www.piletilevi.ee/series/ZB62AUD5IX/the-lord-of-the-rings-the-epic-stage-adventure
+E 22.11.2027 - N 25.11.2027 Alexela Kontserdimaja The Lord o -> https://www.piletilevi.ee/series/ZB62AUD5IX/the-lord-of-the-rings-the-epic-stage-adventure
+ -> https://www.piletilevi.ee/series/CY6HJQVSW2/lavita-ibu-world-championships-biathlon-otepaa
+T 09.02.2027 - P 21.02.2027 Tehvandi Spordikeskus LaVita IBU -> https://www.piletilevi.ee/series/CY6HJQVSW2/lavita-ibu-world-championships-biathlon-otepaa
 
-basket: no Linnateater show with tickets found (schedule and Piletilevi search)
+basket: chosen show 'piletilevi event'
 
-RESULT: OK. no show with tickets found
+## buy page
+url: https://www.piletilevi.ee/series/5JIV6QH5NM/van-gogh-tallinn-time-slot-kindla-sisenemisajaga-pilet
+title: VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet - Piletilevi
+iframe: about:blank
+iframe: https://sgtm.piletilevi.ee/_/service_worker/6b40/sw_iframe.html
+iframe: about:blank
+iframe: https://consentcdn.cookiebot.eu/sdk/bc-v5.min.html
+iframe: https://googleads.g.doubleclick.net/pagead/html/r20261118/r20190131/zrt_lookup_fy2021.html
+iframe: https://googleads.g.doubleclick.net/pagead/ads
+iframe: https://www.google.com/recaptcha/api2/aframe
+input type=text name=searchInput placeholder=Otsi üritust, esinejat, toimumiskohta
+clickables: Loe rohkem | E 30.11.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | T 01.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | K 02.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | N 03.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | R 04.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | L 05.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | P 06.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | E 07.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | T 08.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | Tagasiside vorm
+seat-like elements: 0
+step 1 clicked: None
+ticket count: no count control found
+basket button clicked: None
+
+## after basket click
+url: https://www.piletilevi.ee/series/5JIV6QH5NM/van-gogh-tallinn-time-slot-kindla-sisenemisajaga-pilet
+title: VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet - Piletilevi
+iframe: about:blank
+iframe: https://sgtm.piletilevi.ee/_/service_worker/6b40/sw_iframe.html
+iframe: about:blank
+iframe: https://consentcdn.cookiebot.eu/sdk/bc-v5.min.html
+iframe: https://googleads.g.doubleclick.net/pagead/html/r20261118/r20190131/zrt_lookup_fy2021.html
+iframe: https://googleads.g.doubleclick.net/pagead/ads
+iframe: https://www.google.com/recaptcha/api2/aframe
+input type=text name=searchInput placeholder=Otsi üritust, esinejat, toimumiskohta
+clickables: Loe rohkem | E 30.11.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | T 01.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | K 02.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | N 03.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | R 04.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | L 05.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | P 06.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | E 07.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | T 08.12.2026 • 10:00 VAN GOGH Tallinn / Time Slot: Kindla sisenemisajaga pilet T | Tagasiside vorm | Vali üritus
+seat-like elements: 0
+
+RESULT: OK. reached 'piletilevi event' but no basket button found
