@@ -202,78 +202,47 @@ def scout(ctx, page, log):
     if not links:
         return "no Piletimaailm links found on Draamateater pages"
     buy = None
-    for name, h in links:
-        page.goto(h, wait_until="domcontentloaded", timeout=45000)
-        settle(page)
-        accept_cookies(page)
-        snapshot(page, log, f"performance page ({name})")
-        dates = []
-        if "/buy" in h:
-            dates = [h]
-        else:
-            for a in page.locator("a[href*='/buy']").all()[:30]:
-                href = a.get_attribute("href") or ""
-                if href and href not in dates:
-                    dates.append(href)
-        log.append(f"date buy links: {len(dates)} " + " | ".join(d.split('?')[0] for d in dates[:6]))
-        if dates:
-            url = dates[0] if dates[0].startswith("http") else "https://www.piletimaailm.com" + dates[0]
-            # The seat plan needs its images to draw, so allow them from here on (fonts and video stay blocked).
-            try:
-                ctx.unroute_all(behavior="ignoreErrors")
-            except TypeError:
-                ctx.unroute_all()
-            ctx.route(re.compile(r".*\.(mp4|webm)(\?.*)?$", re.I), lambda r: r.abort())
-            net, cons = [], []
-            page.on("console", lambda m: cons.append(f"{m.type}: {m.text[:150]}") if m.type in ("error", "warning") else None)
-            page.on("requestfailed", lambda r: net.append(f"FAILED {r.resource_type} {r.url.split('?')[0][:120]} ({r.failure})"))
-            page.on("response", lambda r: net.append(f"{r.status} {r.request.resource_type} {r.url.split('?')[0][:120]}")
-                    if r.request.resource_type in ("xhr", "fetch", "script", "websocket") or r.status >= 400 else None)
-            page.on("websocket", lambda w: net.append(f"WS {w.url.split('?')[0][:120]}"))
-            page.on("request", lambda r: net.append(f"REQ {r.resource_type} {r.url.split('?')[0][:120]}")
-                    if "queue.piletimaailm" in r.url or r.resource_type == "eventsource" else None)
-            page.on("response", lambda r: net.append(f"RESP {r.status} {r.request.resource_type} {r.url.split('?')[0][:120]}")
-                    if "queue.piletimaailm" in r.url else None)
-            page.goto(url, wait_until="load", timeout=60000)
-            settle(page, 8)
-            try:
-                page.wait_for_function(
-                    "() => { const h = document.querySelector('#seat_selector_holder'); return h && h.children.length > 0 }",
-                    timeout=3000)
-                log.append("seat plan filled in")
-            except Exception:
-                log.append("seat plan still empty after 20 s")
-            try:
-                html = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[email]", page.content())
-                commit("calibration/piletimaailm-buy.html", html)
-                scripts = page.evaluate("""() => Array.from(document.querySelectorAll('script:not([src])'))
-                    .map(s => s.textContent).filter(t => /seat|koht|plan|holder/i.test(t))
-                    .map(t => t.replace(/\\s+/g, ' ').slice(0, 1500))""")
-                log.append("inline seat scripts:\n  " + "\n  ".join(re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[email]", x) for x in scripts[:5]))
-                log.append("webdriver flag seen by page: " + str(page.evaluate("() => navigator.webdriver")))
-            except Exception as e:
-                log.append(f"html dump error: {type(e).__name__}")
-            try:
-                src = page.evaluate("() => (typeof connectSeatpush === 'function') ? connectSeatpush.toString().slice(0, 2500) : 'not defined'")
-                log.append("connectSeatpush source:\n  " + src.replace("\n", " "))
-            except Exception as e:
-                log.append(f"seatpush source error: {type(e).__name__}")
-            try:
-                p2 = ctx.new_page()
-                p2.goto("https://ipinfo.io/json", timeout=30000)
-                ip2 = re.search(r'"ip":\s*"([\d.]+)"', p2.content())
-                p2.close()
-                same = bool(ip2) and ip2.group(1) == STATE.get("ip", "")
-                log.append(f"same exit IP as at start: {same}")
-            except Exception as e:
-                log.append(f"ip recheck error: {type(e).__name__}")
-            log.append("network on seat page:\n  " + "\n  ".join(net[:80]))
-            log.append("console errors:\n  " + "\n  ".join(cons[:20]))
-            accept_cookies(page)
-            buy = (name, page)
+    # For tests, use the backup shows first so we don't hold seats on the shows Dajana wants.
+    order = [l for l in links if l[0] in ("prima-facie", "rahamaa")] + [l for l in links if l[0] not in ("prima-facie", "rahamaa")]
+    try:
+        ctx.unroute_all(behavior="ignoreErrors")
+    except TypeError:
+        ctx.unroute_all()
+    ctx.route(re.compile(r".*\.(mp4|webm)(\?.*)?$", re.I), lambda r: r.abort())
+    for name, h in order:
+        if buy:
             break
+        try:
+            page.goto(h, wait_until="domcontentloaded", timeout=45000)
+            settle(page)
+            accept_cookies(page)
+            dates = [h] if "/buy" in h else []
+            if not dates:
+                for a in page.locator("a[href*='/buy']").all()[:30]:
+                    href = a.get_attribute("href") or ""
+                    if href and href not in dates:
+                        dates.append(href)
+            log.append(f"{name}: {len(dates)} dates on sale")
+            for d in dates[:4]:
+                url = d if d.startswith("http") else "https://www.piletimaailm.com" + d
+                page.goto(url, wait_until="load", timeout=60000)
+                settle(page, 4)
+                accept_cookies(page)
+                secs = page.evaluate("""() => Array.from(document.querySelectorAll('#screens_list li[data-screen]')).map(li =>
+                    parseInt(((li.innerText.match(/Vabu kohti:\\s*(\\d+)/) || [])[1]) || '0', 10))""")
+                log.append(f"  {url.split('/performances/')[-1]}: free per area {secs}")
+                if any(x >= 2 for x in secs):
+                    buy = (name, page)
+                    break
+                try:
+                    page.locator("#cancel_button").first.click(timeout=5000)
+                    settle(page, 2)
+                except Exception:
+                    pass
+        except Exception as e:
+            log.append(f"{name}: {type(e).__name__}")
     if not buy:
-        return "logged in, but no buy button found on the Piletimaailm show pages"
+        return "logged in, but no show date with 2 free seats in one area right now"
     name, pg = buy
     pg.on("dialog", lambda d: d.accept())
     # 1. Section list ("Vabu kohti" per section) - this is what opens the seat plan
