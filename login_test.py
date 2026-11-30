@@ -188,23 +188,44 @@ def pick_linnateater(ctx, log):
             pick = pick or (title, href)
         fallback = fallback or (title, href)
     log.append(f"sessions with a ticket link: {real}")
+    for i in range(min(n, 3)):
+        try:
+            bt = sessions.nth(i).locator("a.schedule__session-button, .schedule__session-button").first
+            log.append(f"sample button: class={bt.get_attribute('class')} href={(bt.get_attribute('href') or '')[:60]} text={safe(bt.inner_text(timeout=800))}")
+        except Exception:
+            pass
     return pick or fallback
 
 
 def pick_piletilevi(ctx, log):
-    """Fallback: any Linnateater event straight from Piletilevi search."""
+    """Fallback for the test: any event on the Piletilevi front page (same basket as Linnateater)."""
     pg = ctx.new_page()
-    pg.goto("https://www.piletilevi.ee/otsing?q=Linnateater", wait_until="domcontentloaded", timeout=45000)
+    pg.goto("https://www.piletilevi.ee/", wait_until="domcontentloaded", timeout=45000)
     time.sleep(6)
     click_text(pg, COOKIE_WORDS)
-    links = pg.locator("a[href*='/piletid/']:visible")
-    log.append(f"\n## piletilevi search\nurl: {pg.url.split('?')[0]}\nevent links: {links.count()}")
-    for i in range(min(links.count(), 40)):
-        href = links.nth(i).get_attribute("href") or ""
-        t = safe(links.nth(i).inner_text(timeout=800))[:80]
-        if href:
-            return (t.lower() or "piletilevi event", href if href.startswith("http") else "https://www.piletilevi.ee" + href)
-    return None
+    links = pg.locator("main a[href]:visible, a[href]:visible")
+    seen = []
+    for i in range(min(links.count(), 200)):
+        el = links.nth(i)
+        try:
+            if el.evaluate("e => !!e.closest('header, nav, footer')"):
+                continue
+            href = el.get_attribute("href") or ""
+        except Exception:
+            continue
+        if not href or href.startswith("#") or href in ("/",) or "javascript" in href:
+            continue
+        full = href if href.startswith("http") else "https://www.piletilevi.ee" + href
+        if "piletilevi.ee" not in full or any(x in full for x in ("kinkepilet", "konto", "info", "kkk", "kontakt")):
+            continue
+        t = safe(el.inner_text(timeout=800))[:60]
+        seen.append(f"{t} -> {full.split('?')[0][:90]}")
+        if len(seen) == 1:
+            first = (t.lower() or "piletilevi event", full)
+        if len(seen) >= 8:
+            break
+    log.append("\n## piletilevi front page links\n" + "\n".join(seen))
+    return first if seen else None
 
 
 def set_two(buy, log):
@@ -239,7 +260,7 @@ def basket_discovery(ctx, log):
     """Pick one Linnateater show with tickets and try to put 2 tickets in the basket."""
     chosen = pick_linnateater(ctx, log) or pick_piletilevi(ctx, log)
     if not chosen:
-        log.append("\nbasket: no Linnateater show with tickets found (schedule and Piletilevi search)")
+        log.append("\nbasket: no Linnateater show with tickets found (schedule and Piletilevi front page)")
         return "no show with tickets found"
     title, href = chosen
     log.append(f"\nbasket: chosen show '{title}'")
