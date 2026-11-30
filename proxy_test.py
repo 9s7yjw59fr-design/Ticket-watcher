@@ -8,6 +8,7 @@ import requests
 from playwright.sync_api import sync_playwright
 
 STATE = {}
+HANDOVER_SECONDS = 120
 HOME = "https://www.piletimaailm.com/"
 COOKIE_WORDS = ["Nõustun", "Nõustu", "Luba kõik", "Luban kõik küpsised", "Aktsepteeri", "Accept all", "Accept", "Allow all", "OK"]
 LOGIN_WORDS = ["Logi sisse", "Sisene", "Sisselogimine", "Minu konto", "Log in", "Login", "Sign in", "My account"]
@@ -334,6 +335,23 @@ def scout(ctx, page, log):
             time.sleep(1)
         except Exception as e:
             log.append(f"seat {n} click error: {type(e).__name__}")
+    try:
+        lab = pg.evaluate("""() => {
+            const seats = Array.from(document.querySelectorAll('[data-bot-pick]'));
+            const markers = Array.from(document.querySelectorAll('#seat_selector_holder .row-marker'));
+            const y = e => parseFloat(e.style.top) || 0;
+            const row = s => { let best = null, d = 1e9; markers.forEach(m => { const dd = Math.abs(y(m) - y(s)); if (dd < d) { d = dd; best = m; } }); return best ? best.innerText.trim() : '?'; };
+            const color = (seats[0].getAttribute('class') || '').split(' ').find(c => !['hall-element','seat','available','active','taken'].includes(c));
+            let area = '';
+            document.querySelectorAll('.price-classes').forEach(pc => { if (!area && pc.querySelector('span.' + color)) area = pc.querySelector('strong span').innerText.trim(); });
+            const nums = seats.map(s => s.innerText.trim()).sort((a, b) => a - b);
+            const dt = document.querySelector('#checkout-event .datetime');
+            return {label: (area ? area + ', ' : '') + 'rida ' + row(seats[0]) + ', kohad ' + nums.join(' ja '), when: dt ? dt.innerText.trim() : ''};
+        }""")
+        STATE["labels"], STATE["when"] = lab["label"], lab["when"]
+        log.append(f"seat labels: {lab}")
+    except Exception as e:
+        log.append(f"seat label error: {type(e).__name__}")
     after = pg.evaluate("""() => Array.from(document.querySelectorAll('[data-bot-pick]')).map(e => e.getAttribute('class'))""")
     log.append(f"picked seat classes after click: {after}")
     # 4. Confirm selection -> this holds the seats on the account (10 min timer)
@@ -349,16 +367,34 @@ def scout(ctx, page, log):
         crumbs = "?"
     held = "soodustus" in crumbs.lower() or "ostja" in crumbs.lower() or "/seat_marked" in pg.url or "discount" in pg.url
     log.append(f"checkout step now: {crumbs} | held: {held}")
-    # 5. Hold test: keep the seats and tell Dajana right away so she can look on her phone
-    if held:
-        buy_url = pg.url.split("/discount")[0].split("/seat_marked")[0]
-        if not buy_url.endswith("/buy"):
-            buy_url = buy_url.rstrip("/") + "/buy"
-        tg(f"HOLD TEST: 2 seats held for {name} ({sec['name']}), {time.strftime('%H:%M')} UTC.\n"
-           f"Open on your phone, logged in to the bot account:\n{buy_url}\n"
-           f"Do they show as yours? The hold ends by itself in about 10 minutes.")
-        log.append(f"hold kept for the phone test: {buy_url}")
-    return (f"'{name}' {sec['name']}: picked 2 seats ({picked.get('how')}), confirmed, checkout step '{crumbs}', seats kept for the phone test")
+    # 5. Handover test: hold, tell Dajana exactly what to tap, release on a fixed countdown
+    if not held:
+        return f"'{name}': seats picked but the hold did not go through (step '{crumbs}')"
+    labels = STATE.get("labels", "2 seats")
+    when = STATE.get("when", "")
+    buy_url = pg.url.split("/discount")[0].split("/seat_marked")[0]
+    if not buy_url.endswith("/buy"):
+        buy_url = buy_url.rstrip("/") + "/buy"
+    from datetime import datetime, timedelta, timezone
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo("Europe/Tallinn")
+    except Exception:
+        tz = timezone(timedelta(hours=2))
+    release_at = datetime.now(tz) + timedelta(seconds=HANDOVER_SECONDS)
+    tg(f"TEST - seats held for you\n{name.title()} {when}\n{sec['name']}: {labels}\n\n"
+       f"1. Tap the link (Safari, logged in)\n2. Tap {sec['name']}\n"
+       f"3. At {release_at:%H:%M:%S} the seats turn blue - tap them, then Kinnita valik\n\n{buy_url}\n\n(Test: no need to pay.)")
+    time.sleep(HANDOVER_SECONDS)
+    try:
+        pg.locator("#cancel_button, input[value='Loobu ostust']").first.click(timeout=8000)
+        settle(pg, 2)
+        log.append("released on countdown")
+        tg(f"Released now: {labels}. Tap them.")
+    except Exception as e:
+        log.append(f"release error: {type(e).__name__}")
+        tg("Could not release the seats; they free up by themselves within 10 minutes.")
+    return f"handover test for '{name}' {sec['name']} {labels}: held, released at {release_at:%H:%M:%S}"
 
 
 def run(p, log):
