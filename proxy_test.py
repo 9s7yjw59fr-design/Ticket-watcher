@@ -302,14 +302,42 @@ def run(p, log):
         if not pwb:
             return "Cloudflare passed, but no password field found"
         pwb.fill(pw)
-        submitted = None
         try:
-            btn = pwb.locator("xpath=ancestor::form[1]").locator("input[type=submit], button[type=submit], button")
-            if btn.count():
-                btn.first.click(timeout=5000)
-                submitted = "form button"
+            html = pwb.evaluate("""e => {
+                let c = e; for (let i = 0; i < 4 && c.parentElement; i++) c = c.parentElement;
+                return c.outerHTML.replace(/value="[^"]*"/g, 'value=""').replace(/\\s+/g, ' ').slice(0, 1500);
+            }""")
+            log.append("login form html: " + re.sub(r"\S+@\S+", "[email]", html))
         except Exception:
             pass
+        accept_cookies(page, log)
+        if not first_visible(page, PW_SEL):
+            # the cookie form reloaded the page; reopen login and refill
+            click_text(page, LOGIN_WORDS)
+            settle(page)
+            e2, p2 = first_visible(page, EMAIL_SEL), first_visible(page, PW_SEL)
+            if e2 and p2:
+                e2.fill(user, timeout=10000)
+                p2.fill(pw, timeout=10000)
+                pwb = p2
+        submitted = None
+        for how, sel in (("form button", "xpath=ancestor::form[1]//*[self::input[@type='submit'] or self::button]"),
+                         ("next submit", "xpath=following::input[@type='submit'][1]"),
+                         ("next button", "xpath=following::button[1]")):
+            try:
+                btn = pwb.locator(sel)
+                if btn.count() and btn.first.is_visible():
+                    btn.first.click(timeout=5000)
+                    submitted = how
+                    break
+            except Exception:
+                pass
+        if not submitted:
+            try:
+                ok = pwb.evaluate("e => { const f = e.closest('form'); if (f) { f.requestSubmit(); return true } return false }")
+                submitted = "requestSubmit" if ok else None
+            except Exception:
+                pass
         if not submitted:
             try:
                 pwb.press("Enter", timeout=5000)
