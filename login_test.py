@@ -137,7 +137,7 @@ def login(p, site, home, user, pw, log):
         except Exception:
             pass
         time.sleep(1)
-        pw_sel = "input[type=password]"
+        pw_sel = "input[type=password], input[name=password], input[placeholder*=Parool i], input[placeholder*=Password i]"
         items = header_items(page)
         log.append("\n## header items\n" + "\n".join(d for _, d in items[:40]))
         hit = None
@@ -165,6 +165,7 @@ def login(p, site, home, user, pw, log):
             return "no login email field found (newsletter box ignored)"
         email.fill(user)
         if not visible(page, pw_sel):
+            log.append("password box not visible yet, pressing Enter after email")
             email.press("Enter")
             time.sleep(3)
             log.append(f"after email, step: {click_text(page, STEP_WORDS)}")
@@ -172,8 +173,10 @@ def login(p, site, home, user, pw, log):
             snapshot(page, log, "after email step")
         if not visible(page, pw_sel):
             return "no password field after email (site may offer only Smart-ID or code login)"
-        page.locator(pw_sel).locator("visible=true").first.fill(pw)
-        page.locator(pw_sel).locator("visible=true").first.press("Enter")
+        box = page.locator(pw_sel).locator("visible=true").first
+        box.fill(pw)
+        log.append("password filled")
+        box.press("Enter")
         time.sleep(6)
 
         # After login: record only yes/no facts, never page content.
