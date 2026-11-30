@@ -205,16 +205,26 @@ def scout(ctx, page, log):
         settle(page)
         accept_cookies(page)
         snapshot(page, log, f"performance page ({name})")
-        hit = click_text(page, BUY_WORDS)
-        log.append(f"buy click: {hit}")
-        if hit:
+        dates = []
+        if "/buy" in h:
+            dates = [h]
+        else:
+            for a in page.locator("a[href*='/buy']").all()[:30]:
+                href = a.get_attribute("href") or ""
+                if href and href not in dates:
+                    dates.append(href)
+        log.append(f"date buy links: {len(dates)} " + " | ".join(d.split('?')[0] for d in dates[:6]))
+        if dates:
+            url = dates[0] if dates[0].startswith("http") else "https://www.piletimaailm.com" + dates[0]
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
             settle(page, 6)
+            accept_cookies(page)
             buy = (name, page)
             break
     if not buy:
         return "logged in, but no buy button found on the Piletimaailm show pages"
     name, pg = buy
-    snapshot(pg, log, "after buy click")
+    snapshot(pg, log, "date buy page")
     seat_facts(pg, log, "seat map")
     has_basket = any(pg.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS[:3])
     log.append(f"basket button visible: {has_basket}")
