@@ -7,6 +7,7 @@ import base64, os, re, time
 import requests
 from playwright.sync_api import sync_playwright
 
+STATE = {}
 HOME = "https://www.piletimaailm.com/"
 COOKIE_WORDS = ["Nõustun", "Nõustu", "Luba kõik", "Luban kõik küpsised", "Aktsepteeri", "Accept all", "Accept", "Allow all", "OK"]
 LOGIN_WORDS = ["Logi sisse", "Sisene", "Sisselogimine", "Minu konto", "Log in", "Login", "Sign in", "My account"]
@@ -228,6 +229,10 @@ def scout(ctx, page, log):
             page.on("response", lambda r: net.append(f"{r.status} {r.request.resource_type} {r.url.split('?')[0][:120]}")
                     if r.request.resource_type in ("xhr", "fetch", "script", "websocket") or r.status >= 400 else None)
             page.on("websocket", lambda w: net.append(f"WS {w.url.split('?')[0][:120]}"))
+            page.on("request", lambda r: net.append(f"REQ {r.resource_type} {r.url.split('?')[0][:120]}")
+                    if "queue.piletimaailm" in r.url or r.resource_type == "eventsource" else None)
+            page.on("response", lambda r: net.append(f"RESP {r.status} {r.request.resource_type} {r.url.split('?')[0][:120]}")
+                    if "queue.piletimaailm" in r.url else None)
             page.goto(url, wait_until="load", timeout=60000)
             settle(page, 8)
             try:
@@ -247,7 +252,21 @@ def scout(ctx, page, log):
                 log.append("webdriver flag seen by page: " + str(page.evaluate("() => navigator.webdriver")))
             except Exception as e:
                 log.append(f"html dump error: {type(e).__name__}")
-            log.append("network on seat page:\n  " + "\n  ".join(net[:60]))
+            try:
+                src = page.evaluate("() => (typeof connectSeatpush === 'function') ? connectSeatpush.toString().slice(0, 2500) : 'not defined'")
+                log.append("connectSeatpush source:\n  " + src.replace("\n", " "))
+            except Exception as e:
+                log.append(f"seatpush source error: {type(e).__name__}")
+            try:
+                p2 = ctx.new_page()
+                p2.goto("https://ipinfo.io/json", timeout=30000)
+                ip2 = re.search(r'"ip":\s*"([\d.]+)"', p2.content())
+                p2.close()
+                same = bool(ip2) and ip2.group(1) == STATE.get("ip", "")
+                log.append(f"same exit IP as at start: {same}")
+            except Exception as e:
+                log.append(f"ip recheck error: {type(e).__name__}")
+            log.append("network on seat page:\n  " + "\n  ".join(net[:80]))
             log.append("console errors:\n  " + "\n  ".join(cons[:20]))
             accept_cookies(page)
             buy = (name, page)
@@ -310,8 +329,12 @@ def run(p, log):
         page = ctx.new_page()
         try:
             page.goto("https://ipinfo.io/json", timeout=30000)
-            country = re.search(r'"country":\s*"(\w+)"', page.content())
+            body = page.content()
+            country = re.search(r'"country":\s*"(\w+)"', body)
+            ip = re.search(r'"ip":\s*"([\d.]+)"', body)
+            STATE["ip"] = ip.group(1) if ip else ""
             log.append(f"proxy exit country: {country.group(1) if country else 'unknown'}")
+            log.append(f"proxy password has sticky session: {'session' in (ppass or '').lower()}")
         except Exception as e:
             log.append(f"ip check failed: {type(e).__name__}")
         page.goto(HOME, wait_until="domcontentloaded", timeout=60000)
