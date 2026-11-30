@@ -216,8 +216,21 @@ def scout(ctx, page, log):
         log.append(f"date buy links: {len(dates)} " + " | ".join(d.split('?')[0] for d in dates[:6]))
         if dates:
             url = dates[0] if dates[0].startswith("http") else "https://www.piletimaailm.com" + dates[0]
-            page.goto(url, wait_until="domcontentloaded", timeout=45000)
-            settle(page, 6)
+            # The seat plan needs its images to draw, so allow them from here on (fonts and video stay blocked).
+            try:
+                ctx.unroute_all(behavior="ignoreErrors")
+            except TypeError:
+                ctx.unroute_all()
+            ctx.route(re.compile(r".*\.(mp4|webm|woff2?|ttf)(\?.*)?$", re.I), lambda r: r.abort())
+            page.goto(url, wait_until="load", timeout=60000)
+            settle(page, 8)
+            try:
+                page.wait_for_function(
+                    "() => { const h = document.querySelector('#seat_selector_holder'); return h && h.children.length > 0 }",
+                    timeout=20000)
+                log.append("seat plan filled in")
+            except Exception:
+                log.append("seat plan still empty after 20 s")
             accept_cookies(page)
             buy = (name, page)
             break
