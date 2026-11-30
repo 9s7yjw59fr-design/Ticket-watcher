@@ -8,11 +8,6 @@ input type=text name=performance[full_name_et] placeholder=Otsi üritust
 input type=submit name=commit placeholder=
 input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
 input type=submit name=commit placeholder=
-input type=checkbox name=permit_necessary placeholder=
-input type=checkbox name=permit_statistics placeholder=
-input type=checkbox name=permit_marketing placeholder=
-input type=submit name=agree_to_all placeholder=
-input type=submit name=save_only_selected placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 cloudflare: passed
 cookie banner: agree_to_all
@@ -90,6 +85,16 @@ clickables: [email]
 url: https://www.piletimaailm.com/performances/153690/buy
 shapes: {'svg': 0, 'circle': 0, 'rect': 0, 'canvas': 0, 'seatClass': 5, 'dataSeat': 0, 'classes': [['col-md-6', 2], ['row', 1], ['col-md-12', 1], ['seat-plan', 1]]}
 seat samples: class=row seatselect-row || class=col-md-6 seatselect-text box || class=col-md-6 seatselect-timer || class=col-md-12 seatselect-prices box || id=seat_selector_holder class=seat-plan
+
+## seat plan details (after 8 s)
+holderChildren: 0
+tags: []
+holderHtml: 
+text: Istekoha valimine Palun valige sobivad istekohad ning seejärel kinnitage valik vajutades nuppu "Kinnita valik". Ühe korraga saab osta maksimaalselt 8 piletit.
+timer: Teil on ostu lõpetamiseks aega 10:00 minutit. Ostmiseks määratud aeg pikeneb, kui jätkate netipoes ostu vormistamist.
+prices: Hinnad Põrand/I rõdu 45.0 € Soodushinnad: 20 € - 34 € Toetajapilet 90.0 € Soodushinnad: - Hõivatud istekoht Istekoht ei ole saadaval. II rõdu 35.0 € Soodushinnad: 20 € - 27 € Piiratud nähtavus 25.0 € Soodushinnad: 19 € - 20 € Põrand/I rõdu 45.0 € Soodushinnad: 20 € - 34 € Toetajapilet 90.0 € Soodush
+iframes: []
+buttons: ['Loobu ostust']
 basket button visible: False
 
 RESULT: Cloudflare passed and login OK. opened tickets for 'hamlet', seat map recorded, basket button seen: False
