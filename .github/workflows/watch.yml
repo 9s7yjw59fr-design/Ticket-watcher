@@ -2,11 +2,11 @@ name: ticket-watch
 
 on:
   schedule:
-    - cron: "*/5 6-21 * * *"
+    - cron: "*/5 6-21 * * *"   # every 5 min, about 08:00-24:00 Tallinn time
   workflow_dispatch:
     inputs:
       mode:
-        description: "watch, calibrate or test"
+        description: "watch, calibrate, test or seats"
         default: "watch"
 
 permissions:
@@ -38,6 +38,9 @@ jobs:
           PILETILEVI_PASS: ${{ secrets.PILETILEVI_PASS }}
           PILETIMAAILM_USER: ${{ secrets.PILETIMAAILM_USER }}
           PILETIMAAILM_PASS: ${{ secrets.PILETIMAAILM_PASS }}
+          PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
+          PROXY_USER: ${{ secrets.PROXY_USER }}
+          PROXY_PASS: ${{ secrets.PROXY_PASS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/cache/save@v4
         if: always()
