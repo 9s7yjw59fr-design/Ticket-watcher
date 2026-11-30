@@ -308,22 +308,26 @@ def scout(ctx, page, log):
     # 3. Pick 2 free seats next to each other: coloured price seats, not grey (taken)
     picked = pg.evaluate("""() => {
         const h = document.querySelector('#seat_selector_holder');
-        const all = Array.from(h.querySelectorAll('[class*=-background]'))
-            .filter(e => !/grey|gray|selected|taken|hoivatud|square/i.test(e.getAttribute('class') || ''));
-        const pos = e => { const r = e.getBoundingClientRect(); return {x: r.left, y: Math.round(r.top), w: r.width}; };
+        const all = Array.from(h.querySelectorAll('.hall-element.seat.available'));
+        const pos = e => ({x: parseFloat(e.style.left) || 0, y: parseFloat(e.style.top) || 0, w: e.offsetWidth || 25});
         all.sort((a, b) => pos(a).y - pos(b).y || pos(a).x - pos(b).x);
-        for (let i = 0; i + 1 < all.length; i++) {
+        let pair = null, how = '';
+        for (let i = 0; i + 1 < all.length && !pair; i++) {
             const p1 = pos(all[i]), p2 = pos(all[i + 1]);
-            if (p1.y === p2.y && Math.abs(p2.x - p1.x) < p1.w * 2.2) {
-                all[i].setAttribute('data-bot-pick', '1'); all[i + 1].setAttribute('data-bot-pick', '2');
-                return {free: all.length, cls: all[i].getAttribute('class')};
-            }
+            if (Math.abs(p1.y - p2.y) < 3 && Math.abs(p2.x - p1.x) <= p1.w * 1.6 + 6) { pair = [all[i], all[i + 1]]; how = 'side by side'; }
         }
-        return {free: all.length, cls: null};
+        for (let i = 0; i + 1 < all.length && !pair; i++) {
+            if (Math.abs(pos(all[i]).y - pos(all[i + 1]).y) < 3) { pair = [all[i], all[i + 1]]; how = 'same row'; }
+        }
+        if (!pair && all.length >= 2) { pair = [all[0], all[1]]; how = 'any two'; }
+        if (!pair) return {free: all.length, cls: null};
+        pair[0].setAttribute('data-bot-pick', '1'); pair[1].setAttribute('data-bot-pick', '2');
+        return {free: all.length, cls: pair[0].getAttribute('class'), how,
+                at: pair.map(e => e.style.left + '/' + e.style.top)};
     }""")
     log.append(f"free seat candidates: {picked}")
     if not picked.get("cls"):
-        return f"seat plan opened for '{name}' ({sec['name']}), but no 2 free seats side by side were found"
+        return f"seat plan opened for '{name}' ({sec['name']}), but fewer than 2 free seats found"
     for n in ("1", "2"):
         try:
             pg.locator(f"[data-bot-pick='{n}']").click(timeout=5000)
@@ -352,7 +356,7 @@ def scout(ctx, page, log):
         log.append("released with Loobu ostust")
     except Exception as e:
         log.append(f"release error: {type(e).__name__}")
-    return (f"'{name}' {sec['name']}: picked 2 seats side by side, confirmed, checkout step '{crumbs}', then released (test only)")
+    return (f"'{name}' {sec['name']}: picked 2 seats ({picked.get('how')}), confirmed, checkout step '{crumbs}', then released (test only)")
 
 
 def run(p, log):
