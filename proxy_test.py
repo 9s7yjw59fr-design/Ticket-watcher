@@ -100,6 +100,19 @@ def snapshot(page, log, label):
         log.append(f"snapshot error: {type(e).__name__}")
 
 
+HEAVY_HOSTS = ("googletagmanager", "google-analytics", "analytics.google", "doubleclick", "facebook",
+               "fbcdn", "cloudflareinsights", "maps.google", "maps.googleapis", "gstatic", "hotjar",
+               "maxcdn", "youtube", "vimeo")
+
+
+def lean(route):
+    """Save proxy data: no images, fonts, video or tracking scripts - the seat plan works without them."""
+    r = route.request
+    if r.resource_type in ("image", "media", "font") or any(h in r.url for h in HEAVY_HOSTS):
+        return route.abort()
+    return route.continue_()
+
+
 def settle(page, secs=3):
     """Let a navigation (cookie form submit, login reload) finish before reading the page."""
     for _ in range(3):
@@ -210,11 +223,6 @@ def scout(ctx, page, log):
     buy = None
     # For tests, use the backup shows first so we don't hold seats on the shows Dajana wants.
     order = [l for l in links if l[0] in ("prima-facie", "rahamaa")] + [l for l in links if l[0] not in ("prima-facie", "rahamaa")]
-    try:
-        ctx.unroute_all(behavior="ignoreErrors")
-    except TypeError:
-        ctx.unroute_all()
-    ctx.route(re.compile(r".*\.(mp4|webm)(\?.*)?$", re.I), lambda r: r.abort())
     for name, h in order:
         if buy:
             break
@@ -397,7 +405,8 @@ def run(p, log):
     if "_session-" in ppass:
         ppass = re.sub(r"_session-[^_]+", f"_session-{sid}", ppass)
     log.append(f"proxy session: new ({'sticky' if '_session-' in ppass else 'rotating'})")
-    proxy = {"server": server, "username": puser, "password": ppass}
+    proxy = {"server": server, "username": puser, "password": ppass,
+             "bypass": "*.draamateater.ee,draamateater.ee"}
     stealth_args = ["--disable-blink-features=AutomationControlled"]
     try:
         # Chrome's "new" headless mode behaves like a normal desktop browser.
@@ -414,8 +423,7 @@ def run(p, log):
             Object.defineProperty(navigator, 'languages', {get: () => ['et-EE', 'et', 'en']});
             window.chrome = window.chrome || {runtime: {}};
         """)
-        ctx.route(re.compile(r".*\.(png|jpe?g|gif|webp|avif|ico|mp4|webm|woff2?|ttf)(\?.*)?$", re.I),
-                  lambda r: r.abort())
+        ctx.route("**/*", lean)
         page = ctx.new_page()
         try:
             page.goto("https://ipinfo.io/json", timeout=30000)
