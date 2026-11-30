@@ -86,12 +86,12 @@ connectSeatpush source:
   function connectSeatpush(url, performanceId) {   seatpushSource = new EventSource(url + "/" + performanceId);   seatpushSource.onmessage = function(e) {     var seats = JSON.parse(e.data);     updateElements(seats);   };   seatpushSource.onopen = function() { juggernaut_online = true; };   seatpushSource.onerror = function() { juggernaut_online = false; }; }
 same exit IP as at start: True
 network on seat page:
-  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
   200 script https://www.piletimaailm.com/javascripts/activity_timer.js
   200 script https://www.piletimaailm.com/javascripts/shop.js
-  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
-  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
+  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
   200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
+  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
   200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
   REQ eventsource https://queue.piletimaailm.com/sp/p/153690
   200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
@@ -129,6 +129,6 @@ title: Piletimaailm
 input type=submit name=None placeholder=
 clickables: Jätka | [email]
 checkout step now: Soodustused | held: True
-released with Loobu ostust
+hold kept for the phone test: https://www.piletimaailm.com/performances/153690/buy
 
-RESULT: Cloudflare passed and login OK. 'hamlet' Rõdud: picked 2 seats (side by side), confirmed, checkout step 'Soodustused', then released (test only)
+RESULT: Cloudflare passed and login OK. 'hamlet' Rõdud: picked 2 seats (side by side), confirmed, checkout step 'Soodustused', seats kept for the phone test
