@@ -1,4 +1,4 @@
-"""Piletimaailm through the IPRoyal proxy: does Cloudflare let us in, and does the login work?
+"""Piletimaailm through the IPRoyal proxy: Cloudflare, login, then a Draamateater scouting run (no purchase).
 
 Reports to Telegram and commits a short log (no passwords, no emails) to
 calibration/proxy-piletimaailm.txt. Images, video and fonts are blocked to save proxy data.
@@ -102,6 +102,89 @@ def blocked(page):
     return any(w.lower() in (t + " " + body).lower() for w in BLOCK_WORDS)
 
 
+# ---------- Draamateater -> Piletimaailm scouting (no purchase, nothing added to basket) ----------
+SHOW_PAGES = [
+    "https://www.draamateater.ee/en/lavastus/ukskord-liibanonis/",
+    "https://www.draamateater.ee/en/lavastus/lehman-brothers/",
+    "https://www.draamateater.ee/en/lavastus/hamlet/",
+    "https://www.draamateater.ee/en/lavastus/prima-facie/",
+    "https://www.draamateater.ee/en/lavastus/rahamaa/",
+]
+BUY_WORDS = ["Osta piletid", "Osta pilet", "Osta", "Vali kohad", "Vali", "Buy tickets", "Buy"]
+BASKET_WORDS = ["Lisa ostukorvi", "Ostukorvi", "Lisa korvi", "Edasi", "Jätka", "Add to cart", "Continue"]
+
+
+def seat_facts(pg, log, label):
+    try:
+        info = pg.evaluate("""() => {
+            const q = s => document.querySelectorAll(s).length;
+            const cls = {};
+            document.querySelectorAll('svg *, [class*=seat i], [data-seat], [data-seat-id], [data-id]').forEach(e => {
+                const c = (e.getAttribute('class') || '').split(' ')[0];
+                if (c) cls[c] = (cls[c] || 0) + 1;
+            });
+            const top = Object.entries(cls).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            return {svg: q('svg'), circle: q('svg circle'), rect: q('svg rect'), canvas: q('canvas'),
+                    seatClass: q('[class*=seat i]'), dataSeat: q('[data-seat],[data-seat-id]'), classes: top};
+        }""")
+        log.append(f"\n## {label}\nurl: {pg.url.split('?')[0]}\nshapes: {info}")
+        samples = pg.evaluate("""() => Array.from(document.querySelectorAll('[class*=seat i], [data-seat], [data-seat-id], svg circle'))
+            .slice(0, 6).map(e => Array.from(e.attributes).filter(a => a.name !== 'd' && a.name !== 'points')
+            .map(a => a.name + '=' + a.value.slice(0, 40)).join(' '))""")
+        log.append("seat samples: " + " || ".join(samples))
+    except Exception as e:
+        log.append(f"seat facts error: {type(e).__name__}")
+
+
+def scout(ctx, page, log):
+    # Confirm the login stuck
+    try:
+        page.goto("https://www.piletimaailm.com/", wait_until="domcontentloaded", timeout=45000)
+        time.sleep(2)
+        logged = any(page.get_by_text(re.compile(re.escape(w), re.I)).count() for w in LOGGED_IN_WORDS + ["Minu konto", "Minu piletid", "Profiil"])
+        still_login = page.get_by_text(re.compile(r"^\s*Logi sisse\s*$", re.I)).count() > 0
+        log.append(f"\n## login check after reload\naccount/logout text: {logged}\n'Logi sisse' still shown: {still_login}")
+    except Exception as e:
+        log.append(f"login check error: {type(e).__name__}")
+    # Find Piletimaailm performance links from the Draamateater show pages
+    links = []
+    for url in SHOW_PAGES:
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            time.sleep(2)
+            for a in page.locator("a[href*='piletimaailm.com']").all()[:20]:
+                h = a.get_attribute("href") or ""
+                if h and h not in [l for _, l in links]:
+                    links.append((url.rstrip('/').split('/')[-1], h))
+        except Exception as e:
+            log.append(f"show page {url.split('/')[-2]}: {type(e).__name__}")
+    log.append(f"\npiletimaailm links found: {len(links)}")
+    for name, h in links[:10]:
+        log.append(f"  {name}: {h.split('?')[0]}")
+    if not links:
+        return "no Piletimaailm links found on Draamateater pages"
+    buy = None
+    for name, h in links:
+        page.goto(h, wait_until="domcontentloaded", timeout=45000)
+        time.sleep(4)
+        click_text(page, COOKIE_WORDS)
+        snapshot(page, log, f"performance page ({name})")
+        hit = click_text(page, BUY_WORDS)
+        log.append(f"buy click: {hit}")
+        if hit:
+            time.sleep(6)
+            buy = (name, page)
+            break
+    if not buy:
+        return "logged in, but no buy button found on the Piletimaailm show pages"
+    name, pg = buy
+    snapshot(pg, log, "after buy click")
+    seat_facts(pg, log, "seat map")
+    has_basket = any(pg.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS[:3])
+    log.append(f"basket button visible: {has_basket}")
+    return f"opened tickets for '{name}', seat map recorded, basket button seen: {has_basket}"
+
+
 def run(p, log):
     server, puser, ppass = (os.environ.get(k) for k in ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS"))
     if not (server and puser and ppass):
@@ -109,7 +192,7 @@ def run(p, log):
     b = p.chromium.launch(proxy={"server": server, "username": puser, "password": ppass})
     try:
         ctx = b.new_context(user_agent=UA, locale="et-EE", viewport={"width": 1280, "height": 900})
-        ctx.route(re.compile(r".*\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|woff2?|ttf)(\?.*)?$", re.I),
+        ctx.route(re.compile(r".*\.(png|jpe?g|gif|webp|avif|ico|mp4|webm|woff2?|ttf)(\?.*)?$", re.I),
                   lambda r: r.abort())
         page = ctx.new_page()
         try:
@@ -168,7 +251,10 @@ def run(p, log):
         if err:
             return "Cloudflare passed, login error (check PILETIMAAILM_USER / PILETIMAAILM_PASS)"
         if out or not still_pw:
-            return "Cloudflare passed and login OK"
+            try:
+                return "Cloudflare passed and login OK. " + scout(ctx, page, log)
+            except Exception as e:
+                return f"Cloudflare passed and login OK, scouting failed: {type(e).__name__}: {str(e)[:100]}"
         return "Cloudflare passed, login result unclear"
     finally:
         b.close()
