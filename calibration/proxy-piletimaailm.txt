@@ -10,7 +10,7 @@ input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
 input type=submit name=commit placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 cloudflare: passed
-login opener: Logi sisse
+login opener try 1: Logi sisse
 
 ## login form
 url: https://www.piletimaailm.com/#
@@ -22,8 +22,17 @@ input type=password name=password placeholder=
 input type=submit name=commit placeholder=
 input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
 input type=submit name=commit placeholder=
+input type=checkbox name=permit_necessary placeholder=
+input type=checkbox name=permit_statistics placeholder=
+input type=checkbox name=permit_marketing placeholder=
+input type=submit name=agree_to_all placeholder=
+input type=submit name=save_only_selected placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+login submitted via: enter
 
-RESULT: crash: TimeoutError: Locator.press: Timeout 30000ms exceeded.
-Call log:
-waiting for locator("input[type=password], input[name*=pass i], input
+## after submit
+logout text found: False
+password field still visible: True
+error text found: False
+
+RESULT: Cloudflare passed, login result unclear
