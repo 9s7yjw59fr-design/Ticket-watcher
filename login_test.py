@@ -126,7 +126,7 @@ WATCH_WORDS = ["agamemnon", "krum", "uskuja", "christians"]
 EXACT_WORDS = ["öö"]
 BUY_WORDS = ["Osta pilet", "Osta piletid", "Osta", "Vali piletid", "Vali kohad", "Parimad kohad", "Vali parimad kohad",
              "Best available", "Buy tickets", "Jätka", "Edasi", "Continue"]
-BASKET_WORDS = ["Lisa ostukorvi", "Lisa korvi", "Ostukorvi", "Add to cart", "Add to basket"]
+BASKET_WORDS = ["Lisa ostukorvi", "Ostukorvi lisamine", "Lisa piletid ostukorvi", "Edasi", "Lisa korvi", "Ostukorvi", "Add to cart", "Add to basket"]
 
 
 def page_facts(pg, log, label):
@@ -258,6 +258,73 @@ def set_two(buy, log):
     return "no count control found"
 
 
+def seat_facts(pg, log, label):
+    """Count seat-map shapes and list buttons, to learn the seat picker."""
+    try:
+        counts = pg.evaluate("""() => {
+          const q = s => document.querySelectorAll(s).length;
+          const cls = {};
+          document.querySelectorAll('svg *[class], canvas, [data-seat], [data-seat-id], [class*=seat i]').forEach(e => {
+            const c = (e.getAttribute('class') || e.tagName).toString().split(' ')[0];
+            cls[c] = (cls[c] || 0) + 1; });
+          return {svg: q('svg'), circle: q('svg circle'), rect: q('svg rect'), path: q('svg path'),
+                  canvas: q('canvas'), dataSeat: q('[data-seat],[data-seat-id]'),
+                  classes: Object.entries(cls).sort((a,b)=>b[1]-a[1]).slice(0,12)};
+        }""")
+        log.append(f"\n## {label}\nurl: {pg.url.split('?')[0]}\nshapes: {counts}")
+        btns = []
+        for el in pg.locator("button:visible, [role=button]:visible").all()[:60]:
+            try:
+                t = safe(el.inner_text(timeout=400)) or safe(el.get_attribute("aria-label"))
+                if t and t not in btns:
+                    btns.append(t[:40])
+            except Exception:
+                pass
+        log.append("buttons: " + " | ".join(btns[:40]))
+    except Exception as e:
+        log.append(f"seat facts error: {type(e).__name__}")
+
+
+def seatmap_steps(buy, log):
+    """Pick a sector with plenty of seats, then try to pick 2 seats."""
+    sec = buy.get_by_text(re.compile(r"^\s*(Sektor|PARTER|Parter|Rõdu|RÕDU|Saal|SAAL)\b.*20\+\s*$")).locator("visible=true")
+    if sec.count() == 0:
+        sec = buy.get_by_text(re.compile(r"^\s*(Sektor|PARTER|Rõdu|Saal)\b", re.I)).locator("visible=true")
+    log.append(f"sector options: {sec.count()}")
+    if sec.count():
+        try:
+            sec.first.click(timeout=5000)
+            log.append(f"sector clicked: {safe(sec.first.inner_text(timeout=800))[:50]}")
+        except Exception as e:
+            log.append(f"sector click failed: {type(e).__name__}")
+        time.sleep(6)
+    seat_facts(buy, log, "after sector")
+    hit = click_text(buy, ["Parimad kohad", "Vali parimad kohad", "Best available", "Automaatne valik"])
+    log.append(f"best-available button: {hit}")
+    if not hit:
+        picked = 0
+        for sel in ["[data-seat]:not([class*=taken i]):not([class*=sold i])", "svg circle[class*=free i]",
+                    "svg circle[class*=avail i]", "svg [class*=seat i][class*=free i]", "svg circle"]:
+            loc = buy.locator(sel)
+            n = loc.count()
+            if n == 0:
+                continue
+            for i in range(min(n, 400)):
+                try:
+                    loc.nth(i).click(timeout=1500)
+                    picked += 1
+                    time.sleep(1)
+                except Exception:
+                    pass
+                if picked >= 2:
+                    break
+            log.append(f"seat clicks via {sel}: {picked} (of {n})")
+            if picked:
+                break
+    time.sleep(3)
+    seat_facts(buy, log, "after seat choice")
+
+
 def basket_discovery(ctx, log):
     """Pick one Linnateater show with tickets and try to put 2 tickets in the basket."""
     chosen = pick_linnateater(ctx, log) or pick_piletilevi(ctx, log)
@@ -281,6 +348,9 @@ def basket_discovery(ctx, log):
         except Exception as e:
             log.append(f"series page: could not open a date ({type(e).__name__})")
     for step in range(4):
+        if "/seatmap" in buy.url:
+            log.append("seat map reached")
+            break
         hit = click_text(buy, BUY_WORDS)
         if not hit:
             for fr in buy.frames[1:]:
@@ -294,6 +364,8 @@ def basket_discovery(ctx, log):
             break
         time.sleep(5)
         page_facts(buy, log, f"after step {step + 1}")
+    if "/seatmap" in buy.url:
+        seatmap_steps(buy, log)
     log.append(f"ticket count: {set_two(buy, log)}")
     time.sleep(2)
     added = click_text(buy, BASKET_WORDS)
