@@ -121,6 +121,87 @@ def visible(page, selector):
     return any(loc.nth(i).is_visible() for i in range(min(loc.count(), 5)))
 
 
+# ---------- basket discovery (Linnateater -> Piletilevi) ----------
+WATCH_WORDS = ["agamemnon", "krum", "uskuja", "christians"]
+EXACT_WORDS = ["öö"]
+BUY_WORDS = ["Osta pilet", "Osta piletid", "Vali kohad", "Parimad kohad", "Vali parimad kohad",
+             "Best available", "Buy tickets", "Jätka", "Edasi", "Continue"]
+BASKET_WORDS = ["Lisa ostukorvi", "Lisa korvi", "Ostukorvi", "Add to cart", "Add to basket"]
+
+
+def page_facts(pg, log, label):
+    """Inputs, buttons and iframes on the page, skipping header/nav (no personal data)."""
+    try:
+        log.append(f"\n## {label}\nurl: {pg.url.split('?')[0]}\ntitle: {safe(pg.title())}")
+        for f in pg.frames[1:8]:
+            log.append(f"iframe: {f.url.split('?')[0][:100]}")
+        for el in pg.locator("main input:visible, form input:visible, select:visible").all()[:15]:
+            log.append(f"input type={el.get_attribute('type')} name={el.get_attribute('name')} "
+                       f"placeholder={safe(el.get_attribute('placeholder'))}")
+        texts = []
+        for el in pg.locator("button:visible, a:visible, [role=button]:visible").all()[:120]:
+            try:
+                if el.evaluate("e => !!e.closest('header, nav, footer')"):
+                    continue
+                t = safe(el.inner_text(timeout=500)) or safe(el.get_attribute("aria-label"))
+                if t and t not in texts:
+                    texts.append(t)
+            except Exception:
+                pass
+        log.append("clickables: " + " | ".join(texts[:50]))
+        seats = pg.locator("[class*=seat i]:visible, svg circle").count()
+        log.append(f"seat-like elements: {seats}")
+    except Exception as e:
+        log.append(f"facts error: {type(e).__name__}")
+
+
+def basket_discovery(ctx, log):
+    """Open one Linnateater show with tickets and record the Piletilevi purchase steps.
+    Puts nothing in the basket yet; it only clicks the first neutral step buttons."""
+    pg = ctx.new_page()
+    pg.goto("https://linnateater.ee/en/schedule/", wait_until="domcontentloaded", timeout=45000)
+    time.sleep(3)
+    click_text(pg, COOKIE_WORDS)
+    sessions = pg.locator(".schedule__session-content")
+    pick, fallback = None, None
+    for i in range(min(sessions.count(), 200)):
+        s = sessions.nth(i)
+        btn = s.locator("a.schedule__session-button")
+        if btn.count() == 0 or "is-disabled" in (btn.first.get_attribute("class") or ""):
+            continue
+        title = safe(s.locator("[class*=session-title]").first.inner_text(timeout=1000)).lower()
+        if any(w in title for w in WATCH_WORDS) or title in EXACT_WORDS:
+            pick = (s, btn.first, title)
+            break
+        fallback = fallback or (s, btn.first, title)
+    pick = pick or fallback
+    if not pick:
+        log.append("\nbasket: no Linnateater show with tickets found")
+        return "no show with tickets found"
+    s, btn, title = pick
+    log.append(f"\nbasket: chosen show '{title}' (watchlist: {pick is not fallback})")
+    try:
+        with ctx.expect_page(timeout=10000) as newp:
+            btn.click()
+        buy = newp.value
+    except Exception:
+        buy = pg
+    buy.wait_for_load_state("domcontentloaded")
+    time.sleep(6)
+    click_text(buy, COOKIE_WORDS)
+    page_facts(buy, log, "buy page")
+    for step in range(2):
+        hit = click_text(buy, BUY_WORDS)
+        log.append(f"step {step + 1} clicked: {hit}")
+        if not hit:
+            break
+        time.sleep(5)
+        page_facts(buy, log, f"after step {step + 1}")
+    has_basket = any(buy.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS)
+    log.append(f"basket button visible: {has_basket}")
+    return f"reached ticket page for '{title}', basket button seen: {has_basket}"
+
+
 def login(p, site, home, user, pw, log):
     b = p.chromium.launch()
     ctx = b.new_context(user_agent=UA, viewport={"width": 390, "height": 844}, locale="et-EE")
@@ -203,6 +284,11 @@ def login(p, site, home, user, pw, log):
         if err:
             return "site shows an error (check email/password in the secrets)"
         if out or not still_pw:
+            if site == "piletilevi":
+                try:
+                    return "OK. " + basket_discovery(ctx, log)
+                except Exception as e:
+                    return f"OK, basket step failed: {type(e).__name__}: {str(e)[:100]}"
             return "OK"
         return "unclear, password form still showing"
     except Exception as e:
