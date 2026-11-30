@@ -226,6 +226,28 @@ def scout(ctx, page, log):
     name, pg = buy
     snapshot(pg, log, "date buy page")
     seat_facts(pg, log, "seat map")
+    time.sleep(8)
+    try:
+        info = pg.evaluate("""() => {
+            const h = document.querySelector('#seat_selector_holder');
+            const txt = s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim().slice(0, 300) : '' };
+            const tags = {};
+            if (h) h.querySelectorAll('*').forEach(e => { const k = e.tagName.toLowerCase() + '.' + ((e.getAttribute('class') || '').split(' ')[0]); tags[k] = (tags[k] || 0) + 1; });
+            return {
+                holderChildren: h ? h.querySelectorAll('*').length : -1,
+                tags: Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 12),
+                holderHtml: h ? h.innerHTML.replace(/\\s+/g, ' ').slice(0, 1500) : '',
+                text: txt('.seatselect-text'), timer: txt('.seatselect-timer'), prices: txt('.seatselect-prices'),
+                iframes: Array.from(document.querySelectorAll('iframe')).map(f => (f.src || '').split('?')[0]).slice(0, 5),
+                buttons: Array.from(document.querySelectorAll('button, input[type=submit], a.btn')).map(b => (b.innerText || b.value || '').trim()).filter(Boolean).slice(0, 15)
+            };
+        }""")
+        log.append("\n## seat plan details (after 8 s)")
+        for k, v in info.items():
+            val = re.sub(r"\S+@\S+", "[email]", str(v))
+            log.append(k + ": " + val)
+    except Exception as e:
+        log.append(f"seat plan details error: {type(e).__name__}")
     has_basket = any(pg.get_by_text(re.compile(re.escape(w), re.I)).count() for w in BASKET_WORDS[:3])
     log.append(f"basket button visible: {has_basket}")
     return f"opened tickets for '{name}', seat map recorded, basket button seen: {has_basket}"
