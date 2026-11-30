@@ -1,0 +1,32 @@
+# piletimaailm proxy test
+proxy exit country: EE
+
+## home
+url: https://www.piletimaailm.com/
+title: Piletimaailm
+input type=text name=performance[full_name_et] placeholder=Otsi üritust
+input type=submit name=commit placeholder=
+input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+cloudflare: passed
+login opener: Logi sisse
+
+## login form
+url: https://www.piletimaailm.com/#
+title: Piletimaailm
+input type=text name=performance[full_name_et] placeholder=Otsi üritust
+input type=submit name=commit placeholder=
+input type=text name=email placeholder=
+input type=password name=password placeholder=
+input type=submit name=commit placeholder=
+input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
+input type=submit name=commit placeholder=
+clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
+
+## after submit
+logout text found: False
+password field still visible: False
+error text found: False
+
+RESULT: Cloudflare passed and login OK
