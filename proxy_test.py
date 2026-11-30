@@ -195,12 +195,18 @@ def scout(ctx, page, log):
                 if h and h not in [l for _, l in links]:
                     links.append((url.rstrip('/').split('/')[-1], h))
         except Exception as e:
-            log.append(f"show page {url.split('/')[-2]}: {type(e).__name__}")
+            log.append(f"show page {url.split('/')[-2]}: {type(e).__name__}: {str(e)[:120]}")
     log.append(f"\npiletimaailm links found: {len(links)}")
     for name, h in links[:10]:
         log.append(f"  {name}: {h.split('?')[0]}")
     if not links:
-        return "no Piletimaailm links found on Draamateater pages"
+        # Known Piletimaailm pages for the shows, used when the Draamateater site doesn't load
+        links = [("prima-facie", "https://www.piletimaailm.com/performances/147827-prima-facie"),
+                 ("rahamaa", "https://www.piletimaailm.com/performances/135039-rahamaa"),
+                 ("ukskord-liibanonis", "https://www.piletimaailm.com/performances/141493-ukskord-liibanonis"),
+                 ("lehman-brothers", "https://www.piletimaailm.com/performances/97714-lehman-brothers"),
+                 ("hamlet", "https://www.piletimaailm.com/performances/147876-hamlet")]
+        log.append("using the known Piletimaailm show pages instead")
     buy = None
     # For tests, use the backup shows first so we don't hold seats on the shows Dajana wants.
     order = [l for l in links if l[0] in ("prima-facie", "rahamaa")] + [l for l in links if l[0] not in ("prima-facie", "rahamaa")]
