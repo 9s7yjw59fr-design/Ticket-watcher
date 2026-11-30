@@ -17,9 +17,8 @@ input type=submit name=agree_to_all placeholder=
 input type=submit name=save_only_selected placeholder=
 clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
 cloudflare: passed
-cookie banner: None
-login opener try 1: None
-login opener try 2: Logi sisse
+cookie banner: agree_to_all
+login opener try 1: Logi sisse
 
 ## login form
 url: https://www.piletimaailm.com/#
@@ -48,72 +47,12 @@ account menu after reload: Teretulemast, Teatri Gurmaan. Minu piletid Minu kinke
 ## login check after reload
 account/logout text: True
 'Logi sisse' still shown: False
+show page ukskord-liibanonis: Error
+show page lehman-brothers: Error
+show page hamlet: Error
+show page prima-facie: Error
+show page rahamaa: Error
 
-piletimaailm links found: 6
-  ukskord-liibanonis: https://www.piletimaailm.com/performances/141493-ukskord-liibanonis
-  lehman-brothers: https://www.piletimaailm.com/performances/97714-lehman-brothers
-  hamlet: https://www.piletimaailm.com/performances/147876-hamlet
-  hamlet: https://www.piletimaailm.com/performances/153690/buy
-  prima-facie: https://www.piletimaailm.com/performances/147827-prima-facie
-  rahamaa: https://www.piletimaailm.com/performances/135039-rahamaa
+piletimaailm links found: 0
 
-## performance page (ukskord-liibanonis)
-url: https://www.piletimaailm.com/performances/141493-ukskord-liibanonis
-title: Ükskord Liibanonis, Once Upon a Time in Lebanon | Piletimaailm
-input type=text name=performance[full_name_en] placeholder=Search for events
-input type=submit name=commit placeholder=
-clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-date buy links: 0 
-
-## performance page (lehman-brothers)
-url: https://www.piletimaailm.com/performances/97714-lehman-brothers
-title: Lehman Brothers | Piletimaailm
-input type=text name=performance[full_name_en] placeholder=Search for events
-input type=submit name=commit placeholder=
-clickables: eesti keeles | по-русски | suomeksi | in english | Cinema | Dance | Music | Theater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-date buy links: 0 
-
-## performance page (hamlet)
-url: https://www.piletimaailm.com/performances/147876-hamlet
-title: Hamlet | Piletimaailm
-input type=text name=performance[full_name_et] placeholder=Otsi üritust
-input type=submit name=commit placeholder=
-input type=text name=newsletter_subscription[email] placeholder=e-posti aadress
-input type=submit name=commit placeholder=
-clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Muusika | Tants | Teater | Eesti Draamateater | Endla Teater | Ugala Teater | Rakvere Teater | RT Kino | RT Muusika | Baltoscandal | Vana Baskini Teater | Theatrum | VAT Teater | Kuressaare Teater | Komöödiateater | Teater Nuutrum | Emajõe Suveteater | Paide Muusika- ja Teatrimaja | Teatri Kodu | Teatribuss | Kose Kultuurikeskus | Jõgeva Kultuurikeskus | Tapa Kultuurikoda | Tamsalu Kultuurimaja | Laste- ja Noorteteater “REKY” | Vene Nukuteater | Rapla Kino | Märjamaa Rahvamaja | Tartu linnamuuseum | Elva Kultuurikeskus | Miksteater | Pärnu Nooruse Maja | Kärdla Kultuurikeskus | Aruküla Kultuuriselts | Eesti Balletiagentuur
-date buy links: 2 https://www.piletimaailm.com/performances/153843/buy | https://www.piletimaailm.com/performances/153690/buy
-seat plan still empty after 20 s
-inline seat scripts:
-   //<![CDATA[ window.dataLayer = window.dataLayer || []; (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-KDLTH3MM"); window.dataLayer.push({"event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153843,"event":"seat_selection_view","event_name":"Hamlet"}); //]]> 
-   //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153843,"event":"seat_selection_view","event_name":"Hamlet"}); //]]> 
-   //<![CDATA[ var performance_id = 153843; var web_max_ticket_count = 8; connectSeatpush("https://queue.piletimaailm.com/sp/p", 153843); //]]> 
-webdriver flag seen by page: None
-connectSeatpush source:
-  function connectSeatpush(url, performanceId) {   seatpushSource = new EventSource(url + "/" + performanceId);   seatpushSource.onmessage = function(e) {     var seats = JSON.parse(e.data);     updateElements(seats);   };   seatpushSource.onopen = function() { juggernaut_online = true; };   seatpushSource.onerror = function() { juggernaut_online = false; }; }
-same exit IP as at start: True
-network on seat page:
-  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
-  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
-  200 script https://www.piletimaailm.com/javascripts/calendar-et.js
-  200 script https://www.piletimaailm.com/javascripts/shop.js
-  200 script https://www.piletimaailm.com/javascripts/activity_timer.js
-  200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
-  200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
-  REQ eventsource https://queue.piletimaailm.com/sp/p/153843
-  200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
-  200 script https://www.googletagmanager.com/gtag/js
-  200 script https://www.googletagmanager.com/gtm.js
-  200 script https://www.googletagmanager.com/gtag/js
-  RESP 200 eventsource https://queue.piletimaailm.com/sp/p/153843
-  200 script https://connect.facebook.net/en_US/fbevents.js
-  200 script https://connect.facebook.net/signals/config/2333989044081014
-  204 xhr https://www.piletimaailm.com/cdn-cgi/rum
-  204 fetch https://region1.analytics.google.com/g/collect
-  FAILED fetch https://region1.analytics.google.com/g/collect (net::ERR_ABORTED)
-console errors:
-  
-
-## sections
-[{'id': '252226', 'name': 'Põrand', 'free': 1}, {'id': '252227', 'name': 'Rõdud', 'free': 0}]
-
-RESULT: Cloudflare passed and login OK. logged in and on the 'hamlet' seat page, but no section has 2 free seats ([{'id': '252226', 'name': 'Põrand', 'free': 1}, {'id': '252227', 'name': 'Rõdud', 'free': 0}])
+RESULT: Cloudflare passed and login OK. no Piletimaailm links found on Draamateater pages
