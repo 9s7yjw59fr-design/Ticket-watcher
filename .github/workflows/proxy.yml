@@ -1,0 +1,26 @@
+name: proxy-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  proxy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: mcr.microsoft.com/playwright/python:v1.48.0-jammy
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests==2.32.3 playwright==1.48.0
+      - run: python proxy_test.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
+          PROXY_USER: ${{ secrets.PROXY_USER }}
+          PROXY_PASS: ${{ secrets.PROXY_PASS }}
+          PILETIMAAILM_USER: ${{ secrets.PILETIMAAILM_USER }}
+          PILETIMAAILM_PASS: ${{ secrets.PILETIMAAILM_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
