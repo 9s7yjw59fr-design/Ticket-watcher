@@ -46,12 +46,16 @@ def safe(s):
 
 def click_text(scope, words, timeout=2500):
     for w in words:
-        loc = scope.get_by_role("button", name=re.compile(re.escape(w), re.I))
-        if loc.count() == 0:
-            loc = scope.get_by_role("link", name=re.compile(re.escape(w), re.I))
-        if loc.count() == 0:
-            loc = scope.get_by_text(re.compile(rf"^\s*{re.escape(w)}\s*$", re.I))
-        for i in range(min(loc.count(), 3)):
+        try:
+            loc = scope.get_by_role("button", name=re.compile(re.escape(w), re.I))
+            if loc.count() == 0:
+                loc = scope.get_by_role("link", name=re.compile(re.escape(w), re.I))
+            if loc.count() == 0:
+                loc = scope.get_by_text(re.compile(rf"^\s*{re.escape(w)}\s*$", re.I))
+            n = loc.count()
+        except Exception:
+            continue
+        for i in range(min(n, 3)):
             el = loc.nth(i)
             try:
                 if el.is_visible():
@@ -91,6 +95,18 @@ def snapshot(page, log, label):
         log.append("clickables: " + " | ".join(texts[:40]))
     except Exception as e:
         log.append(f"snapshot error: {type(e).__name__}")
+
+
+def settle(page, secs=3):
+    """Let a navigation (cookie form submit, login reload) finish before reading the page."""
+    for _ in range(3):
+        try:
+            page.wait_for_load_state("domcontentloaded", timeout=20000)
+            time.sleep(secs)
+            page.evaluate("1")
+            return
+        except Exception:
+            time.sleep(2)
 
 
 def blocked(page):
@@ -166,13 +182,14 @@ def scout(ctx, page, log):
     buy = None
     for name, h in links:
         page.goto(h, wait_until="domcontentloaded", timeout=45000)
-        time.sleep(4)
-        click_text(page, COOKIE_WORDS)
+        settle(page)
+        if click_text(page, COOKIE_WORDS):
+            settle(page)
         snapshot(page, log, f"performance page ({name})")
         hit = click_text(page, BUY_WORDS)
         log.append(f"buy click: {hit}")
         if hit:
-            time.sleep(6)
+            settle(page, 6)
             buy = (name, page)
             break
     if not buy:
@@ -210,15 +227,15 @@ def run(p, log):
         if blocked(page):
             return "still blocked by Cloudflare through the proxy"
         log.append("cloudflare: passed")
-        click_text(page, COOKIE_WORDS)
-        time.sleep(1)
+        if click_text(page, COOKIE_WORDS):
+            settle(page)
         user, pw = os.environ.get("PILETIMAAILM_USER"), os.environ.get("PILETIMAAILM_PASS")
         if not (user and pw):
             return "Cloudflare passed, but PILETIMAAILM_USER / PILETIMAAILM_PASS secrets are missing"
         if not first_visible(page, PW_SEL):
             hit = click_text(page, LOGIN_WORDS)
             log.append(f"login opener: {hit}")
-            time.sleep(3)
+            settle(page)
         snapshot(page, log, "login form")
         pwb = first_visible(page, PW_SEL)
         email = None
@@ -243,10 +260,18 @@ def run(p, log):
             return "Cloudflare passed, but no password field found"
         pwb.fill(pw)
         pwb.press("Enter")
-        time.sleep(6)
-        out = any(page.get_by_text(re.compile(re.escape(w), re.I)).count() for w in LOGGED_IN_WORDS)
-        still_pw = first_visible(page, PW_SEL) is not None
-        err = page.get_by_text(re.compile(r"vale parool|vale e-post|incorrect|invalid|ebaõnnestus|wrong", re.I)).count() > 0
+        time.sleep(3)
+        settle(page, 4)
+        for attempt in range(3):
+            try:
+                out = any(page.get_by_text(re.compile(re.escape(w), re.I)).count() for w in LOGGED_IN_WORDS)
+                still_pw = first_visible(page, PW_SEL) is not None
+                err = page.get_by_text(re.compile(r"vale parool|vale e-post|incorrect|invalid|ebaõnnestus|wrong", re.I)).count() > 0
+                break
+            except Exception:
+                settle(page, 3)
+        else:
+            return "login submitted, but the page kept reloading"
         log.append(f"\n## after submit\nlogout text found: {out}\npassword field still visible: {still_pw}\nerror text found: {err}")
         if err:
             return "Cloudflare passed, login error (check PILETIMAAILM_USER / PILETIMAAILM_PASS)"
