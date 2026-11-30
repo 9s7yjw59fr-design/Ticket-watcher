@@ -83,26 +83,25 @@ clickables: eesti keeles | по-русски | suomeksi | in english | Kino | Mu
 date buy links: 1 https://www.piletimaailm.com/performances/153690/buy
 seat plan still empty after 20 s
 inline seat scripts:
-   //<![CDATA[ window.dataLayer = window.dataLayer || []; (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-KDLTH3MM"); window.dataLayer.push({"event_name":"Hamlet","event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view"}); //]]> 
-   //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"event_name":"Hamlet","event_id":147876,"organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view"}); //]]> 
+   //<![CDATA[ window.dataLayer = window.dataLayer || []; (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-KDLTH3MM"); window.dataLayer.push({"event_id":147876,"event_name":"Hamlet","organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view"}); //]]> 
+   //<![CDATA[ !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js"); fbq("init", "2333989044081014"); fbq("trackSingle", "2333989044081014", "ViewContent", {"event_id":147876,"event_name":"Hamlet","organizer_id":7,"organizer_name":" Eesti Draamateater","performance_id":153690,"event":"seat_selection_view"}); //]]> 
    //<![CDATA[ var performance_id = 153690; var web_max_ticket_count = 8; connectSeatpush("https://queue.piletimaailm.com/sp/p", 153690); //]]> 
 webdriver flag seen by page: None
 connectSeatpush source:
   function connectSeatpush(url, performanceId) {   seatpushSource = new EventSource(url + "/" + performanceId);   seatpushSource.onmessage = function(e) {     var seats = JSON.parse(e.data);     updateElements(seats);   };   seatpushSource.onopen = function() { juggernaut_online = true; };   seatpushSource.onerror = function() { juggernaut_online = false; }; }
-same exit IP as at start: True
+same exit IP as at start: False
 network on seat page:
-  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
-  200 script https://www.piletimaailm.com/javascripts/shop.js
-  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
   200 script https://www.piletimaailm.com/javascripts/activity_timer.js
+  200 script https://www.piletimaailm.com/javascripts/shop.js
   200 script https://www.piletimaailm.com/javascripts/calendar-et.js
+  200 script https://www.piletimaailm.com/javascripts/jquery-ui-1-10-03-custom.js
   200 script https://www.piletimaailm.com/javascripts/jquery-1-11-0.js
   200 script https://www.piletimaailm.com/javascripts/shop_base_1795521074.js
   REQ eventsource https://queue.piletimaailm.com/sp/p/153690
+  200 script https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092
   200 script https://www.piletimaailm.com/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
+  200 script https://www.googletagmanager.com/gtag/js
   200 script https://www.googletagmanager.com/gtm.js
-  200 script https://www.googletagmanager.com/gtag/js
-  200 script https://www.googletagmanager.com/gtag/js
   200 script https://www.googletagmanager.com/gtag/js
   RESP 200 eventsource https://queue.piletimaailm.com/sp/p/153690
   200 script https://connect.facebook.net/en_US/fbevents.js
@@ -113,26 +112,19 @@ network on seat page:
 console errors:
   
 
-## date buy page
-url: https://www.piletimaailm.com/performances/153690/buy
-title: Piletimaailm
-input type=submit name=None placeholder=
-clickables: [email]
+## sections
+[{'id': '252014', 'name': 'Põrand', 'free': 0}, {'id': '252015', 'name': 'Rõdud', 'free': 18}]
+seat plan opened for section Rõdud
+seat classes: [['number', 159], ['tick darkblue ', 50], ['hall-element seat darkgreen taken', 50], ['tick darkgreen ', 50], ['hall-element seat darkviolet taken', 47], ['tick darkviolet ', 47], ['hall-element seat darkblue taken', 32], ['hall-element unused-area', 32], ['hall-element comment', 24], ['hall-element seat darkblue available', 18], ['hall-element row-marker', 16], ['hall-element seat cyan taken', 8]]
+seat samples:
+  div id=seat_58391411 class=hall-element seat darkblue available style=position: absolute; left: 320px; top: 12
+  div id=seat_58391412 class=hall-element seat darkblue available style=position: absolute; left: 620px; top: 65
+  div id=comment_58391413 class=hall-element comment style=left: 695px; top: 620px;
+  div id=seat_58391414 class=hall-element seat darkgreen taken style=position: absolute; left: 590px; top: 23
+  div id=seat_58391415 class=hall-element seat darkgreen taken style=position: absolute; left: 350px; top: 29
+  div id=seat_58391416 class=hall-element seat darkgreen taken style=position: absolute; left: 695px; top: 32
+  div id=seat_58391417 class=hall-element seat darkblue available style=position: absolute; left: 590px; top: 65
+  div id=seat_58391418 class=hall-element seat darkblue available style=position: absolute; left: 680px; top: 65
+free seat candidates: {'free': 0, 'cls': None}
 
-## seat map
-url: https://www.piletimaailm.com/performances/153690/buy
-shapes: {'svg': 0, 'circle': 0, 'rect': 0, 'canvas': 0, 'seatClass': 5, 'dataSeat': 0, 'classes': [['col-md-6', 2], ['row', 1], ['col-md-12', 1], ['seat-plan', 1]]}
-seat samples: class=row seatselect-row || class=col-md-6 seatselect-text box || class=col-md-6 seatselect-timer || class=col-md-12 seatselect-prices box || id=seat_selector_holder class=seat-plan
-
-## seat plan details (after 8 s)
-holderChildren: 0
-tags: []
-holderHtml: 
-text: Istekoha valimine Palun valige sobivad istekohad ning seejärel kinnitage valik vajutades nuppu "Kinnita valik". Ühe korraga saab osta maksimaalselt 8 piletit.
-timer: Teil on ostu lõpetamiseks aega 10:00 minutit. Ostmiseks määratud aeg pikeneb, kui jätkate netipoes ostu vormistamist.
-prices: Hinnad Põrand/I rõdu 45.0 € Soodushinnad: 20 € - 34 € Toetajapilet 90.0 € Soodushinnad: - Hõivatud istekoht Istekoht ei ole saadaval. II rõdu 35.0 € Soodushinnad: 20 € - 27 € Piiratud nähtavus 25.0 € Soodushinnad: 19 € - 20 € Põrand/I rõdu 45.0 € Soodushinnad: 20 € - 34 € Toetajapilet 90.0 € Soodush
-iframes: []
-buttons: ['Loobu ostust']
-basket button visible: False
-
-RESULT: Cloudflare passed and login OK. opened tickets for 'hamlet', seat map recorded, basket button seen: False
+RESULT: Cloudflare passed and login OK. seat plan opened for 'hamlet' (Rõdud), but no 2 free seats side by side were found
