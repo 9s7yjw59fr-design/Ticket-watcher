@@ -1,3 +1,4 @@
 pyyaml==6.0.2
 requests==2.32.3
 tzdata==2024.2
+playwright==1.48.0

@@ -3,6 +3,10 @@
   python watcher.py            normal run (scheduled every 5 min)
   python watcher.py calibrate  saves page snapshots into the repo (calibration/)
   python watcher.py test       sends a test alert
+
+Linnateater: when a watched date opens, 2 tickets are put in the Piletilevi basket (basket.py)
+and the alert says so. Draamateater stays alert-only (Piletimaailm blocks the bot).
+Turn the basket off with settings: auto_basket: false in config.yaml.
 """
 import base64, html, json, os, random, re, sys, time
 from datetime import datetime, timedelta
@@ -156,6 +160,37 @@ def sessions_for(watch):
             if any(m in s["title"].lower() for m in match) or s["title"].lower() in exact]
 
 
+# ---------- basket (Linnateater via Piletilevi) ----------
+
+_basket_used = False
+
+
+def try_basket(watch, state, key, t):
+    """Add to basket only for Linnateater, once per date, once per run, and not again for the
+    same production within basket_hold_hours (so one basket at a time per show)."""
+    global _basket_used
+    if not SET.get("auto_basket", True) or watch["theatre"] != "linnateater" or _basket_used:
+        return False
+    tried = state.setdefault("basket", {})
+    if key in tried:
+        return False
+    last = state.setdefault("basket_by_show", {}).get(watch["name"])
+    if last and (t - parse(last)).total_seconds() < SET.get("basket_hold_hours", 12) * 3600:
+        return False
+    _basket_used = True
+    tried[key] = t.isoformat()
+    state["basket_by_show"][watch["name"]] = t.isoformat()
+    return True
+
+
+def add_to_basket_safe(url, n):
+    try:
+        from basket import add_to_basket
+        return add_to_basket(url, n)
+    except Exception as e:
+        return False, f"{type(e).__name__}"
+
+
 # ---------- checking ----------
 
 def check(watch, state, t):
@@ -179,9 +214,18 @@ def check(watch, state, t):
             new_dates.append(label)
         if s["available"] and was != "available":
             star = "Thu-Sat" if day in preferred else "other day"
-            notify(f"Tickets: {watch['name']}",
-                   f"{label} ({star}) has tickets. Buy {SET.get('tickets', 2)} now.",
-                   s["link"], urgent=day in preferred or SET.get("alert_all_days", True))
+            n = SET.get("tickets", 2)
+            text = f"{label} ({star}) has tickets. Buy {n} now."
+            link = s["link"]
+            if s["link"] != watch["url"] and try_basket(watch, state, key, t):
+                ok, note = add_to_basket_safe(s["link"], n)
+                if ok:
+                    text = f"{label} ({star}): {note}. Pay now, they are held only for a short time."
+                    link = "https://www.piletilevi.ee/"
+                else:
+                    text += f" (Could not add to basket: {note}.)"
+            notify(f"Tickets: {watch['name']}", text, link,
+                   urgent=day in preferred or SET.get("alert_all_days", True))
 
     first_run = not any(k.startswith(watch["name"] + "|") for k in state.get("seen_before", {}))
     if new_dates and not first_run:
