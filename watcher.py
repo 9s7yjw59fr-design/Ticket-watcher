@@ -123,8 +123,15 @@ def parse_linnateater(page, base_url):
         a = re.search(r'<a[^>]*schedule__session-button[^>]*>', b)
         href = re.search(r'href="([^"]*)"', a.group(0)) if a else None
         link = html.unescape(href.group(1)) if href else ""
-        on_sale = status not in ("sold_out", "future_sale", "cancelled", "canceled") and \
-            link.startswith("http") and "is-disabled" not in (a.group(0) if a else "")
+        if not link.startswith("http"):
+            # Fienta dates carry the event link on the date itself (data-url)
+            du = re.search(r'data-url="([^"]*)"', attrs)
+            link = html.unescape(du.group(1)) if du else ""
+        disabled = "is-disabled" in (a.group(0) if a else "")
+        if status:
+            on_sale = status not in ("sold_out", "future_sale", "cancelled", "canceled") and not disabled
+        else:
+            on_sale = link.startswith("http") and not disabled
         when = datetime.fromtimestamp(int(start.group(1)), TZ)
         sale = None
         m = re.search(r"Müük algab\s*(\d{1,2})\.(\d{1,2})\.?\s*(?:kl\.?|kell)?\s*(\d{1,2})[:.](\d{2})", b, re.I)
@@ -324,7 +331,7 @@ def check(watch, state, t):
     avail = sum(s["available"] for s in sessions)
     print(f"{t:%H:%M:%S} {watch['name']}: {len(sessions)} dates, {avail} with tickets")
 
-    new_dates = []
+    new_dates, fienta_open = [], []
     # First time this show's dates are read (e.g. after a page change): record them quietly
     quiet = not any(k.startswith(watch["name"] + "|") for k in state["sessions"])
     for s in sessions:
@@ -346,18 +353,10 @@ def check(watch, state, t):
             text = f"{label} ({star}) has tickets. Buy {n} now."
             link = s["link"]
             if watch["theatre"] == "linnateater" and "piletilevi" not in link and link != watch["url"]:
-                # Fienta (Linnateater from 7 Dec 2026): alert at once, then try the basket
-                notify(f"Tickets: {watch['name']}", f"{text} Tap the link.", link,
-                       urgent=day in preferred or SET.get("alert_all_days", True))
-                if try_basket(watch, state, key, t):
-                    ok, note, shots = fienta_basket_safe(link, n)
-                    save_shots(shots, "basket")
-                    if ok:
-                        notify(f"In your basket: {watch['name']}",
-                               f"{label}: {note}. Log in to Fienta with the bot account and pay now.",
-                               "https://fienta.com/et/cart")
-                    else:
-                        print(f"Fienta basket failed: {note}")
+                # Fienta (Linnateater from 7 Dec 2026): Fienta has no basket that can be handed over
+                # to your phone (the seats live only in the bot's own browser), so alert at once
+                # with the direct link to that date and let you buy.
+                fienta_open.append((day not in preferred, s["when"], f"{label} ({star})", link))
                 continue
             if s["link"] != watch["url"] and try_basket(watch, state, key, t):
                 ok, note = add_to_basket_safe(s["link"], n)
@@ -368,6 +367,15 @@ def check(watch, state, t):
                     text += f" (Could not add to basket: {note}.)"
             notify(f"Tickets: {watch['name']}", text, link,
                    urgent=day in preferred or SET.get("alert_all_days", True))
+
+    if fienta_open:
+        # one message per show, Thu-Sat dates first, each with its own Fienta link
+        fienta_open.sort()
+        n = SET.get("tickets", 2)
+        body = "\n\n".join(f"{lab}\n{lnk}" for _, _, lab, lnk in fienta_open)
+        notify(f"Tickets: {watch['name']}",
+               f"{len(fienta_open)} date(s) on sale now. Tap a link and buy {n}.\n\n{body}", None,
+               urgent=any(not x[0] for x in fienta_open) or SET.get("alert_all_days", True))
 
     first_run = not any(k.startswith(watch["name"] + "|") for k in state.get("seen_before", {}))
     if new_dates and not first_run:
@@ -592,35 +600,12 @@ def main():
             fienta_link = next((x["link"] for x in allses if x["available"] and "fienta" in x["link"]), None)
         except Exception as e:
             lines.append(f"Linnateater schedule not read ({type(e).__name__})")
-        cands = [fienta_link] if fienta_link else []
-        if SET.get("fienta_test_url"):
-            cands.append(SET["fienta_test_url"])
-        for src in ("https://uusteater.ee/kava", "https://uusteater.ee/en/schedule", "https://uusteater.ee/"):
-            try:
-                page = requests.get(src, headers=UA, timeout=30).text
-            except Exception:
-                continue
-            for x in re.findall(r'https://fienta\.com/(?:[a-z]{2}/)?[a-z0-9][a-z0-9-]{5,}[^"\'\s<>]*', page):
-                x = html.unescape(x)
-                if not re.search(r"pass|kinke|gift|hiiumaa|festival|/o/|login|register|about|terms|privacy",
-                                 x, re.I) and x not in cands:
-                    cands.append(x)
-        print("Fienta test candidates:", cands[:6])
-        if cands:
-            for fienta_link in cands[:4]:
-                ok, note, shots = fienta_basket_safe(fienta_link, SET.get("tickets", 2))
-                if ok or "ticket type" not in note:
-                    break
-            save_shots(shots, "fienta-test")
-            for name, png in shots:
-                commit_file(f"calibration/fienta/{name}.png", png)
-            lines.append(f"Fienta basket test: {'OK - ' if ok else 'not yet - '}{note}")
-            lines.append(f"Test event: {fienta_link}")
-            if ok:
-                lines.append("Open Fienta on your phone, log in with the bot account and check the "
-                             "2 tickets are in the basket. No need to pay, they free up by themselves.")
-        else:
-            lines.append("Fienta basket test: no Fienta event found to test on")
+        try:
+            starts = sorted({x["sale_opens"] for x in allses if x.get("sale_opens") and x["sale_opens"] > t})
+            for w_ in starts:
+                lines.append(f"Next sale starts: {DAY_NAMES[w_.weekday()]} {w_:%d.%m} at {w_:%H:%M}")
+        except Exception:
+            pass
         notify("Linnateater / Fienta check", "\n".join(lines), None, urgent=False)
         return
 
