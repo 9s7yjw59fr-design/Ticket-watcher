@@ -12,6 +12,7 @@ on:
           - watch
           - seats
           - test
+          - fienta
           - calibrate
         default: "watch"
 
@@ -44,6 +45,8 @@ jobs:
           PILETILEVI_PASS: ${{ secrets.PILETILEVI_PASS }}
           PILETIMAAILM_USER: ${{ secrets.PILETIMAAILM_USER }}
           PILETIMAAILM_PASS: ${{ secrets.PILETIMAAILM_PASS }}
+          FIENTA_USER: ${{ secrets.FIENTA_USER }}
+          FIENTA_PASS: ${{ secrets.FIENTA_PASS }}
           PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
           PROXY_USER: ${{ secrets.PROXY_USER }}
           PROXY_PASS: ${{ secrets.PROXY_PASS }}
