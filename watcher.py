@@ -125,10 +125,22 @@ def parse_linnateater(page, base_url):
         link = html.unescape(href.group(1)) if href else ""
         on_sale = status not in ("sold_out", "future_sale", "cancelled", "canceled") and \
             link.startswith("http") and "is-disabled" not in (a.group(0) if a else "")
+        when = datetime.fromtimestamp(int(start.group(1)), TZ)
+        sale = None
+        m = re.search(r"Müük algab\s*(\d{1,2})\.(\d{1,2})\.?\s*(?:kl\.?|kell)?\s*(\d{1,2})[:.](\d{2})", b, re.I)
+        if m:
+            try:
+                sale = datetime(when.year, int(m.group(2)), int(m.group(1)), int(m.group(3)),
+                                int(m.group(4)), tzinfo=TZ)
+                if sale > when:
+                    sale = sale.replace(year=when.year - 1)
+            except ValueError:
+                sale = None
         out.append({"title": clean(t.group(1)),
-                    "when": datetime.fromtimestamp(int(start.group(1)), TZ),
+                    "when": when,
                     "available": on_sale,
                     "status": status,
+                    "sale_opens": sale,
                     "link": link if link.startswith("http") else base_url})
     return out
 
@@ -494,6 +506,39 @@ def check_news(state, report=None):
                    f"{SET['burst_interval_s']} s for half an hour.", link)
 
 
+def check_linnateater_sales(state):
+    """Linnateater shows "Müük algab 07.12 KL 11:00" on every date of a new block, well before
+    the sale. Turn each new sale start into a sale opening (reminder + 30 s checks), whether or
+    not the theatre posts about it on its website."""
+    w = next((w for w in CFG["watches"] if w["theatre"] == "linnateater"), None)
+    if not w:
+        return
+    try:
+        ses = parse_linnateater(fetch(w["url"]), w["url"])
+    except Exception as e:
+        print(f"Linnateater sale starts: could not read ({e})")
+        return
+    t = now()
+    known = {parse(op["opens"]) for op in (CFG.get("sale_openings") or []) + state.get("auto_openings", [])}
+    starts = {}
+    for x in ses:
+        if x.get("sale_opens") and x["sale_opens"] > t:
+            starts.setdefault(x["sale_opens"], []).append(x)
+    for when, block in sorted(starts.items()):
+        if when in known:
+            continue
+        state.setdefault("auto_openings", []).append(
+            {"opens": when.isoformat(), "theatre": "linnateater", "duration_min": 35, "url": w["url"]})
+        ours = sorted({x["title"] for x in block for v in CFG["watches"] if v["theatre"] == "linnateater"
+                       and (any(m.lower() in x["title"].lower() for m in v.get("match", []))
+                            or x["title"].lower() in [m.lower() for m in v.get("match_exact", [])])})
+        notify("Sale found: Linnateater",
+               f"{len(block)} dates go on sale {DAY_NAMES[when.weekday()]} {when:%d.%m} at {when:%H:%M}"
+               + (f", including {', '.join(ours)}" if ours else "") +
+               f". You get a reminder 20 min before, and the watcher checks every "
+               f"{SET['burst_interval_s']} s from then.", w["url"])
+
+
 # ---------- main ----------
 
 def main():
@@ -604,6 +649,9 @@ def main():
 
     state = load_state()
     check_news(state)
+    if (now() - parse(state.get("sales_checked", "2000-01-01T00:00"))).total_seconds() >= 3600:
+        state["sales_checked"] = now().isoformat()
+        check_linnateater_sales(state)
     handle_openings(state)
     t = now()
     for w in CFG["watches"]:
