@@ -547,18 +547,25 @@ def main():
             fienta_link = next((x["link"] for x in allses if x["available"] and "fienta" in x["link"]), None)
         except Exception as e:
             lines.append(f"Linnateater schedule not read ({type(e).__name__})")
-        if not fienta_link:
-            fienta_link = SET.get("fienta_test_url") or None
-        if not fienta_link:
+        cands = [fienta_link] if fienta_link else []
+        if SET.get("fienta_test_url"):
+            cands.append(SET["fienta_test_url"])
+        for src in ("https://uusteater.ee/kava", "https://uusteater.ee/en/schedule", "https://uusteater.ee/"):
             try:
-                page = requests.get("https://uusteater.ee/", headers=UA, timeout=30).text
-                links = [html.unescape(x) for x in re.findall(r'https://fienta\.com/[^"\'\s<>]+', page)]
-                links = [x for x in links if not re.search(r"pass|kinke|gift|hiiumaa|festival|/o/", x, re.I)]
-                fienta_link = links[0] if links else None
+                page = requests.get(src, headers=UA, timeout=30).text
             except Exception:
-                pass
-        if fienta_link:
-            ok, note, shots = fienta_basket_safe(fienta_link, SET.get("tickets", 2))
+                continue
+            for x in re.findall(r'https://fienta\.com/(?:[a-z]{2}/)?[a-z0-9][a-z0-9-]{5,}[^"\'\s<>]*', page):
+                x = html.unescape(x)
+                if not re.search(r"pass|kinke|gift|hiiumaa|festival|/o/|login|register|about|terms|privacy",
+                                 x, re.I) and x not in cands:
+                    cands.append(x)
+        print("Fienta test candidates:", cands[:6])
+        if cands:
+            for fienta_link in cands[:4]:
+                ok, note, shots = fienta_basket_safe(fienta_link, SET.get("tickets", 2))
+                if ok or "ticket type" not in note:
+                    break
             save_shots(shots, "fienta-test")
             for name, png in shots:
                 commit_file(f"calibration/fienta/{name}.png", png)
