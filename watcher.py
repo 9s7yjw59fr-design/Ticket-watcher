@@ -145,6 +145,9 @@ PARSERS = {"linnateater": parse_linnateater, "draamateater": parse_draamateater}
 _cache = {}
 
 
+LAST_SHOT = None
+
+
 def fetch_rendered(url):
     """Linnateater fills its schedule in with JavaScript, so open it in a real browser."""
     from playwright.sync_api import sync_playwright
@@ -159,6 +162,11 @@ def fetch_rendered(url):
             except Exception:
                 pass
             time.sleep(1)
+            global LAST_SHOT
+            try:
+                LAST_SHOT = pg.screenshot(full_page=False)
+            except Exception:
+                pass
             return pg.content()
         finally:
             b.close()
@@ -519,7 +527,11 @@ def main():
                 "Piletilevi" if onsale else "-")
             lines.append(f"{w['name']}: {len(ses)} dates, {len(onsale)} on sale ({shop})")
         try:
-            allses = parse_linnateater(fetch(CFG["watches"][0]["url"]), "")
+            sched = fetch(CFG["watches"][0]["url"])
+            commit_file("calibration/linnateater-rendered.html", sched.encode())
+            if LAST_SHOT:
+                commit_file("calibration/linnateater-rendered.png", LAST_SHOT)
+            allses = parse_linnateater(sched, "")
             lines.append(f"Linnateater schedule: {len(allses)} dates read in total")
             fienta_link = next((x["link"] for x in allses if x["available"] and "fienta" in x["link"]), None)
         except Exception as e:
