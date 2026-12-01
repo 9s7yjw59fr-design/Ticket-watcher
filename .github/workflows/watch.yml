@@ -6,7 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "watch, calibrate, test or seats"
+        description: "What to run"
+        type: choice
+        options:
+          - watch
+          - seats
+          - test
+          - calibrate
         default: "watch"
 
 permissions:
