@@ -19,6 +19,8 @@ NOT_REGULAR = re.compile(r"noor|youth|õpila|üliõpila|student|pension|senior|l
                          r"soodus|discount|reduced|erivaja|puue|disab|grupp|group|kink|gift", re.I)
 NEXT_WORDS = ["Vali kohad", "Vali istekohad", "Choose seats", "Select seats", "Edasi", "Jätka",
               "Continue", "Next", "Lisa ostukorvi", "Add to cart", "Osta", "Buy", "Checkout", "Kassasse"]
+OPEN_WORDS = ["Osta pilet", "Osta piletid", "Vali piletid", "Osta", "Buy tickets", "Buy ticket",
+              "Get tickets", "Tickets", "Piletid"]
 PAY_RE = re.compile(r"maksa|pay now|makse|payment|kaardimakse|pangalink", re.I)
 
 
@@ -186,6 +188,12 @@ def add_to_basket(url, tickets=2):
                 _cookies(buy)
             _shot(buy, shots, "02-event")
             name = _set_regular_two(buy, tickets)
+            if not name:
+                # ticket types often sit behind a buy button ("Osta pilet")
+                if _click(buy, OPEN_WORDS):
+                    time.sleep(4)
+                    _shot(buy, shots, "02b-after-open")
+                    name = _set_regular_two(buy, tickets)
             if not name:
                 return False, "could not find the regular ticket type", shots
             _shot(buy, shots, "03-tickets-set")

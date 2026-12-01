@@ -108,18 +108,27 @@ def clean(s):
 # session = {"title", "when" (datetime), "available" (bool), "link"}
 
 def parse_linnateater(page, base_url):
+    """Each date is <div class="schedule__session" data-status=".." data-start="unix time">.
+    Status: regular_presale = on sale, future_sale = not on sale yet, sold_out."""
     out = []
-    for b in re.split(r'class="schedule__session-content', page)[1:]:
+    heads = list(re.finditer(r'<div class="schedule__session"([^>]*)>', page))
+    for i, h in enumerate(heads):
+        attrs = h.group(1)
+        b = page[h.end():heads[i + 1].start() if i + 1 < len(heads) else len(page)]
+        status = (re.search(r'data-status="([^"]*)"', attrs) or [None, ""])[1]
+        start = re.search(r'data-start="(\d+)"', attrs)
         t = re.search(r'schedule__session-title[^>]*>\s*([^<]+?)\s*<', b)
-        d = re.search(r'schedule__session-date">\s*(\w)\w*\s+(\d{1,2})\.(\d{1,2})', b)
-        tm = re.search(r'schedule__session-time">\s*(\d{1,2}:\d{2})', b)
-        btn = re.search(r'<a\s+href="([^"]*)"\s+class="([^"]*schedule__session-button[^"]*)"', b)
-        if not (t and d and tm and btn) or clean(t.group(1)) in ("", "-"):
+        if not (start and t) or clean(t.group(1)) in ("", "-"):
             continue
-        link = html.unescape(btn.group(1))
+        a = re.search(r'<a[^>]*schedule__session-button[^>]*>', b)
+        href = re.search(r'href="([^"]*)"', a.group(0)) if a else None
+        link = html.unescape(href.group(1)) if href else ""
+        on_sale = status not in ("sold_out", "future_sale", "cancelled", "canceled") and \
+            link.startswith("http") and "is-disabled" not in (a.group(0) if a else "")
         out.append({"title": clean(t.group(1)),
-                    "when": show_date(int(d.group(2)), int(d.group(3)), tm.group(1)),
-                    "available": "is-disabled" not in btn.group(2) and link.startswith("http"),
+                    "when": datetime.fromtimestamp(int(start.group(1)), TZ),
+                    "available": on_sale,
+                    "status": status,
                     "link": link if link.startswith("http") else base_url})
     return out
 
@@ -525,7 +534,9 @@ def main():
             onsale = [x for x in ses if x["available"]]
             shop = "Fienta" if any("fienta" in x["link"] for x in onsale) else (
                 "Piletilevi" if onsale else "-")
-            lines.append(f"{w['name']}: {len(ses)} dates, {len(onsale)} on sale ({shop})")
+            later = sum(x.get("status") == "future_sale" for x in ses)
+            lines.append(f"{w['name']}: {len(ses)} dates, {len(onsale)} on sale ({shop}), "
+                         f"{later} not on sale yet")
         try:
             sched = fetch(CFG["watches"][0]["url"])
             commit_file("calibration/linnateater-rendered.html", sched.encode())
@@ -541,8 +552,9 @@ def main():
         if not fienta_link:
             try:
                 page = requests.get("https://uusteater.ee/", headers=UA, timeout=30).text
-                m = re.search(r'https://fienta\.com/[^"\'\s<>]+', page)
-                fienta_link = html.unescape(m.group(0)) if m else None
+                links = [html.unescape(x) for x in re.findall(r'https://fienta\.com/[^"\'\s<>]+', page)]
+                links = [x for x in links if not re.search(r"pass|kinke|gift|hiiumaa|festival|/o/", x, re.I)]
+                fienta_link = links[0] if links else None
             except Exception:
                 pass
         if fienta_link:
