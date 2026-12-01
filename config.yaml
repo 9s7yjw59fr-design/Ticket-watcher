@@ -57,7 +57,12 @@ watches:
     theatre: draamateater
     url: "https://www.draamateater.ee/en/lavastus/eneseabiopik/"
 
-sale_openings: []
+sale_openings:
+  # Linnateater sale day, first sale on Fienta
+  - opens: "2026-12-07T11:00"
+    theatre: linnateater
+    duration_min: 35
+    url: "https://linnateater.ee/en/schedule/"
   # Added when a new ticket block is announced, e.g.:
   # - opens: "2027-01-04T10:00"
   #   theatre: draamateater

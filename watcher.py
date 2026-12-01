@@ -4,6 +4,7 @@
   python watcher.py calibrate  saves page snapshots into the repo (calibration/)
   python watcher.py test       sends a test alert
   python watcher.py seats      one-off Draamateater free-seat check through the proxy
+  python watcher.py fienta     one-off check: Linnateater dates read + Fienta basket test
 
 Linnateater: when a watched date opens, 2 tickets are put in the Piletilevi basket (basket.py)
 and the alert says so. Draamateater is alert-only: before alerting, the real free seats per area
@@ -109,16 +110,17 @@ def clean(s):
 def parse_linnateater(page, base_url):
     out = []
     for b in re.split(r'class="schedule__session-content', page)[1:]:
-        t = re.search(r'schedule__session-title[^>]*>([^<]+)<', b)
-        d = re.search(r'schedule__session-date">\s*(\w)\s+(\d{1,2})\.(\d{1,2})', b)
+        t = re.search(r'schedule__session-title[^>]*>\s*([^<]+?)\s*<', b)
+        d = re.search(r'schedule__session-date">\s*(\w)\w*\s+(\d{1,2})\.(\d{1,2})', b)
         tm = re.search(r'schedule__session-time">\s*(\d{1,2}:\d{2})', b)
-        btn = re.search(r'<a href="([^"]*)" class="button schedule__session-button([^"]*)"', b)
-        if not (t and d and tm and btn):
+        btn = re.search(r'<a\s+href="([^"]*)"\s+class="([^"]*schedule__session-button[^"]*)"', b)
+        if not (t and d and tm and btn) or clean(t.group(1)) in ("", "-"):
             continue
+        link = html.unescape(btn.group(1))
         out.append({"title": clean(t.group(1)),
                     "when": show_date(int(d.group(2)), int(d.group(3)), tm.group(1)),
-                    "available": "is-disabled" not in btn.group(2),
-                    "link": btn.group(1) if btn.group(1).startswith("http") else base_url})
+                    "available": "is-disabled" not in btn.group(2) and link.startswith("http"),
+                    "link": link if link.startswith("http") else base_url})
     return out
 
 
@@ -143,11 +145,33 @@ PARSERS = {"linnateater": parse_linnateater, "draamateater": parse_draamateater}
 _cache = {}
 
 
+def fetch_rendered(url):
+    """Linnateater fills its schedule in with JavaScript, so open it in a real browser."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        try:
+            pg = b.new_page(user_agent=UA["User-Agent"], viewport={"width": 1280, "height": 900})
+            pg.goto(url, wait_until="domcontentloaded", timeout=45000)
+            try:
+                pg.wait_for_function("() => !document.querySelector('.schedule__session.is-loading')",
+                                     timeout=20000)
+            except Exception:
+                pass
+            time.sleep(1)
+            return pg.content()
+        finally:
+            b.close()
+
+
 def fetch(url):
     if url not in _cache:
-        r = requests.get(url, headers=UA, timeout=30)
-        r.raise_for_status()
-        _cache[url] = r.text
+        if "linnateater.ee" in url:
+            _cache[url] = fetch_rendered(url)
+        else:
+            r = requests.get(url, headers=UA, timeout=30)
+            r.raise_for_status()
+            _cache[url] = r.text
     return _cache[url]
 
 
@@ -191,6 +215,20 @@ def add_to_basket_safe(url, n):
         return add_to_basket(url, n)
     except Exception as e:
         return False, f"{type(e).__name__}"
+
+
+def fienta_basket_safe(url, n):
+    try:
+        from fienta_basket import add_to_basket
+        return add_to_basket(url, n)
+    except Exception as e:
+        return False, f"{type(e).__name__}", []
+
+
+def save_shots(shots, prefix):
+    DEBUG.mkdir(exist_ok=True)
+    for name, png in shots:
+        (DEBUG / f"{prefix}-{name}.png").write_bytes(png)
 
 
 # ---------- Draamateater: confirm real free seats on Piletimaailm (through the proxy) ----------
@@ -258,12 +296,16 @@ def check(watch, state, t):
     print(f"{t:%H:%M:%S} {watch['name']}: {len(sessions)} dates, {avail} with tickets")
 
     new_dates = []
+    # First time this show's dates are read (e.g. after a page change): record them quietly
+    quiet = not any(k.startswith(watch["name"] + "|") for k in state["sessions"])
     for s in sessions:
         key = f"{watch['name']}|{s['when'].isoformat()}"
         was = state["sessions"].get(key)
         state["sessions"][key] = "available" if s["available"] else "sold_out"
         day = DAY_NAMES[s["when"].weekday()]
         label = f"{day} {s['when']:%d.%m %H:%M}"
+        if quiet:
+            continue
         if was is None:
             new_dates.append(label)
         if watch["theatre"] == "draamateater" and s["available"] and was != "available":
@@ -274,6 +316,20 @@ def check(watch, state, t):
             n = SET.get("tickets", 2)
             text = f"{label} ({star}) has tickets. Buy {n} now."
             link = s["link"]
+            if watch["theatre"] == "linnateater" and "piletilevi" not in link and link != watch["url"]:
+                # Fienta (Linnateater from 7 Dec 2026): alert at once, then try the basket
+                notify(f"Tickets: {watch['name']}", f"{text} Tap the link.", link,
+                       urgent=day in preferred or SET.get("alert_all_days", True))
+                if try_basket(watch, state, key, t):
+                    ok, note, shots = fienta_basket_safe(link, n)
+                    save_shots(shots, "basket")
+                    if ok:
+                        notify(f"In your basket: {watch['name']}",
+                               f"{label}: {note}. Log in to Fienta with the bot account and pay now.",
+                               "https://fienta.com/et/cart")
+                    else:
+                        print(f"Fienta basket failed: {note}")
+                continue
             if s["link"] != watch["url"] and try_basket(watch, state, key, t):
                 ok, note = add_to_basket_safe(s["link"], n)
                 if ok:
@@ -446,6 +502,50 @@ def main():
             where = ", ".join(f"{a['area']} {a['free']}" for a in areas) if areas else "could not read"
             lines.append(f"{w['name']} {DAY_NAMES[x['when'].weekday()]} {x['when']:%d.%m}: {where}")
         notify("Draamateater seat check", "\n".join(lines), None, urgent=False)
+        return
+
+    if MODE == "fienta":
+        # One-off check: are Linnateater dates read, and does the Fienta basket work?
+        lines, t = [], now()
+        fienta_link = None
+        for w in [w for w in CFG["watches"] if w["theatre"] == "linnateater"]:
+            try:
+                ses = [x for x in sessions_for(w) if x["when"] > t]
+            except Exception as e:
+                lines.append(f"{w['name']}: page not read ({type(e).__name__})")
+                continue
+            onsale = [x for x in ses if x["available"]]
+            shop = "Fienta" if any("fienta" in x["link"] for x in onsale) else (
+                "Piletilevi" if onsale else "-")
+            lines.append(f"{w['name']}: {len(ses)} dates, {len(onsale)} on sale ({shop})")
+        try:
+            allses = parse_linnateater(fetch(CFG["watches"][0]["url"]), "")
+            lines.append(f"Linnateater schedule: {len(allses)} dates read in total")
+            fienta_link = next((x["link"] for x in allses if x["available"] and "fienta" in x["link"]), None)
+        except Exception as e:
+            lines.append(f"Linnateater schedule not read ({type(e).__name__})")
+        if not fienta_link:
+            fienta_link = SET.get("fienta_test_url") or None
+        if not fienta_link:
+            try:
+                page = requests.get("https://uusteater.ee/", headers=UA, timeout=30).text
+                m = re.search(r'https://fienta\.com/[^"\'\s<>]+', page)
+                fienta_link = html.unescape(m.group(0)) if m else None
+            except Exception:
+                pass
+        if fienta_link:
+            ok, note, shots = fienta_basket_safe(fienta_link, SET.get("tickets", 2))
+            save_shots(shots, "fienta-test")
+            for name, png in shots:
+                commit_file(f"calibration/fienta/{name}.png", png)
+            lines.append(f"Fienta basket test: {'OK - ' if ok else 'not yet - '}{note}")
+            lines.append(f"Test event: {fienta_link}")
+            if ok:
+                lines.append("Open Fienta on your phone, log in with the bot account and check the "
+                             "2 tickets are in the basket. No need to pay, they free up by themselves.")
+        else:
+            lines.append("Fienta basket test: no Fienta event found to test on")
+        notify("Linnateater / Fienta check", "\n".join(lines), None, urgent=False)
         return
 
     if MODE == "calibrate":
