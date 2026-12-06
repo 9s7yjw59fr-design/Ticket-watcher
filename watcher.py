@@ -371,7 +371,7 @@ def check(watch, state, t):
     if fienta_open:
         # one message per show, Thu-Sat dates first, each with its own Fienta link
         fienta_open.sort()
-        n = SET.get("tickets", 2)
+        n = SET.get("linnateater_tickets", SET.get("tickets", 2))
         body = "\n\n".join(f"{lab}\n{lnk}" for _, _, lab, lnk in fienta_open)
         notify(f"Tickets: {watch['name']}",
                f"{len(fienta_open)} date(s) on sale now. Tap a link and buy {n}.\n\n{body}", None,

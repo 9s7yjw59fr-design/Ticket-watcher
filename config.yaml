@@ -3,6 +3,7 @@
 settings:
   paused: false
   tickets: 2
+  linnateater_tickets: "4 (or 2 if 4 are not free)"   # Linnateater/Fienta alerts only
   preferred_days: [Thu, Fri, Sat]   # alerts say "Thu-Sat" or "other day"
   normal_interval_min: 10
   near_show_interval_min: 5
