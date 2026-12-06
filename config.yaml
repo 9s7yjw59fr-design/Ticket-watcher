@@ -57,6 +57,10 @@ watches:
     theatre: draamateater
     url: "https://www.draamateater.ee/en/lavastus/eneseabiopik/"
 
+  - name: "Draamateater - Tõde ja õigus"
+    theatre: draamateater
+    url: "https://www.draamateater.ee/en/lavastus/truth-and-justice/"
+
 sale_openings:
   # Linnateater sale day, first sale on Fienta
   - opens: "2026-12-07T11:00"
