@@ -555,23 +555,39 @@ def main():
         return
 
     if MODE == "seats":
-        # One-off check that the Piletimaailm seat count works for every Draamateater show
+        # One-off report for every Draamateater show: each date, sold out or on sale, and for
+        # dates on sale the real free seats per area read on Piletimaailm through the proxy.
         from pm_check import free_seats
-        lines, t = [], now()
+        t, budget = now(), SET.get("max_seat_checks_report", 30)
         for w in [w for w in CFG["watches"] if w["theatre"] == "draamateater"]:
             try:
-                ses = [x for x in sessions_for(w) if x["when"] > t and x["available"] and "piletimaailm" in x["link"]]
+                ses = sorted((x for x in sessions_for(w) if x["when"] > t), key=lambda x: x["when"])
             except Exception as e:
-                lines.append(f"{w['name']}: page not read ({type(e).__name__})")
+                notify(w["name"], f"Page not read ({type(e).__name__})", w["url"], urgent=False)
                 continue
             if not ses:
-                lines.append(f"{w['name']}: nothing on sale")
+                notify(w["name"], "No dates listed", w["url"], urgent=False)
                 continue
-            x = ses[0]
-            areas = free_seats(x["link"])
-            where = ", ".join(f"{a['area']} {a['free']}" for a in areas) if areas else "could not read"
-            lines.append(f"{w['name']} {DAY_NAMES[x['when'].weekday()]} {x['when']:%d.%m}: {where}")
-        notify("Draamateater seat check", "\n".join(lines), None, urgent=False)
+            lines = []
+            for x in ses:
+                label = f"{DAY_NAMES[x['when'].weekday()]} {x['when']:%d.%m %H:%M}"
+                if not x["available"]:
+                    lines.append(f"{label}: sold out")
+                    continue
+                if "piletimaailm" not in x["link"] or budget <= 0 or not os.environ.get("PROXY_SERVER"):
+                    lines.append(f"{label}: on sale\n{x['link']}")
+                    continue
+                budget -= 1
+                try:
+                    areas = free_seats(x["link"])
+                except Exception:
+                    areas = None
+                if areas:
+                    where = ", ".join(f"{a['area']} {a['free']}" for a in sorted(areas, key=lambda a: -a["free"]))
+                    lines.append(f"{label}: {where}\n{x['link']}")
+                else:
+                    lines.append(f"{label}: on sale, seat count not readable\n{x['link']}")
+            notify(w["name"], "\n".join(lines), None, urgent=False)
         return
 
     if MODE == "fienta":
