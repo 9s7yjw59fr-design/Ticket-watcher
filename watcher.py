@@ -319,6 +319,38 @@ def draama_confirm(watch, state, key, s, label, day, preferred, t, was):
     return True
 
 
+# ---------- Linnateater: confirm real free seats on Piletilevi before alerting ----------
+
+_pl_checks = 0
+
+
+def pl_confirm(watch, state, key, s, label, t):
+    """The Linnateater schedule can show a date as on sale while Piletilevi has nothing left
+    (a returned ticket already bought again, or a same-day status change). Count the free seats
+    on Piletilevi first. Returns the free-seat count when an alert should go out (-1 = free
+    seating, count unknown), or None to stay silent; the date is then checked again next run."""
+    global _pl_checks
+    if not SET.get("confirm_linnateater", True):
+        return -1
+    if _pl_checks >= SET.get("max_piletilevi_checks_per_run", 4):
+        state["sessions"][key] = "thin"
+        return None
+    _pl_checks += 1
+    try:
+        from pl_check import free_seats
+        free = free_seats(s["link"])
+    except Exception as e:
+        print(f"Piletilevi check error: {e}")
+        free = None
+    n = SET.get("tickets", 2)
+    if free is None or (0 <= free < n):
+        state["sessions"][key] = "thin"
+        why = "seat count not readable" if free is None else f"only {free} free"
+        print(f"{watch['name']} {label}: {why} on Piletilevi, no alert")
+        return None
+    return free
+
+
 # ---------- checking ----------
 
 def check(watch, state, t):
@@ -347,10 +379,17 @@ def check(watch, state, t):
         if watch["theatre"] == "draamateater" and s["available"] and was != "available":
             if draama_confirm(watch, state, key, s, label, day, preferred, t, was):
                 continue
+        free = None
+        if watch["theatre"] == "linnateater" and s["available"] and was != "available" \
+                and "piletilevi" in s["link"]:
+            free = pl_confirm(watch, state, key, s, label, t)
+            if free is None:
+                continue          # fewer than 2 seats really free on Piletilevi: no alert
         if s["available"] and was != "available":
             star = "Thu-Sat" if day in preferred else "other day"
             n = SET.get("tickets", 2)
-            text = f"{label} ({star}) has tickets. Buy {n} now."
+            seats = f" ({free} seats free on Piletilevi)" if free and free > 0 else ""
+            text = f"{label} ({star}) has tickets{seats}. Buy {n} now."
             link = s["link"]
             if watch["theatre"] == "linnateater" and "piletilevi" not in link and link != watch["url"]:
                 # Fienta (Linnateater from 7 Dec 2026): Fienta has no basket that can be handed over
@@ -413,6 +452,8 @@ def handle_openings(state):
             while now() <= end:
                 t0 = time.time()
                 _cache.clear()
+                global _pl_checks
+                _pl_checks = 0
                 for w in watches:
                     check(w, state, now())
                 save_state(state)
@@ -552,6 +593,26 @@ def check_linnateater_sales(state):
 def main():
     if MODE == "test":
         notify("Ticket watcher test", "Alerts are working.")
+        # Piletilevi seat check on the Linnateater dates the schedule shows as on sale
+        from pl_check import free_seats
+        t, lines, seen = now(), [], set()
+        for w in [w for w in CFG["watches"] if w["theatre"] == "linnateater"]:
+            try:
+                ses = [x for x in sessions_for(w) if x["when"] > t and x["available"]
+                       and "piletilevi" in x["link"]]
+            except Exception as e:
+                print(f"{w['name']}: page not read ({e})")
+                continue
+            for x in ses[:2]:
+                if x["link"] in seen or len(seen) >= 4:
+                    continue
+                seen.add(x["link"])
+                label = f"{x['title']} {DAY_NAMES[x['when'].weekday()]} {x['when']:%d.%m %H:%M}"
+                f = free_seats(x["link"])
+                lines.append(f"{label}: " + ("not readable" if f is None else
+                             "free seating, tickets on sale" if f < 0 else f"{f} seats free"))
+        notify("Piletilevi seat check", "\n".join(lines) or
+               "No watched Linnateater date shows as on sale on Piletilevi right now.", urgent=False)
         return
 
     if MODE == "seats":
